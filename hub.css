@@ -1,0 +1,94 @@
+/* Hub layout. Colours, font and tokens come from ui.css (shared look of the harness tools). */
+html,body{height:100%}
+body{display:flex;overflow:hidden}
+.rail{--w:68px;flex:none;width:var(--w);display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  padding:10px 8px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  box-shadow:inset -.5px 0 0 var(--line2);overflow-y:auto;overflow-x:hidden;transition:width .25s var(--ease);scrollbar-width:none}
+.wide .rail{--w:208px}
+.apps,.tools,.rail .top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#more{display:none}
+#more.has{display:flex}
+.app .ico{flex:none;width:36px;height:36px;border-radius:9px;background:var(--bg2);fill:var(--mut);stroke:none;box-shadow:0 0 0 .5px var(--line2)}
+.tools{padding-top:8px;box-shadow:inset 0 .5px 0 var(--line2)}
+.app,.tool{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:12px;
+  background:transparent;color:var(--fg);font:500 14px/1.2 var(--font);letter-spacing:-.01em;text-align:left;cursor:pointer;
+  text-decoration:none;transition:background .15s var(--ease),transform .12s var(--ease)}
+.app:hover,.tool:hover{background:var(--bg2);text-decoration:none}
+.app:active,.tool:active{transform:scale(.96)}
+.app:focus-visible,.tool:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.app img{flex:none;width:36px;height:36px;border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 0 0 .5px var(--line2)}
+.app[aria-current="page"]{background:var(--accsoft)}
+.app[aria-current="page"]::before{content:"";position:absolute;left:-8px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
+.app[aria-current="page"] .lbl{color:var(--acc);font-weight:600}
+.app .open{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--side)}
+.wide .app .open,.drawer .app .open{position:static;margin-left:auto;box-shadow:none}
+.app .open[hidden]{display:none}
+.tool{min-height:40px;color:var(--mut)}
+.tool svg{flex:none;width:20px;height:20px;margin:0 8px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool svg .fill{fill:currentColor;stroke:none}
+.lbl,.tool span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s var(--ease)}
+.wide .lbl,.wide .tool span,.drawer .lbl,.drawer .tool span{opacity:1}
+.rail:not(:hover) .lbl{pointer-events:none}
+/* name bubble when names are hidden */
+.hubtip{position:fixed;z-index:10;left:76px;padding:5px 10px;border-radius:8px;background:var(--card);color:var(--fg);font:500 13px var(--font);
+  box-shadow:var(--shadow2);pointer-events:none;white-space:nowrap;opacity:0;transform:translateX(-4px);transition:opacity .12s,transform .12s var(--ease)}
+.hubtip.on{opacity:1;transform:none}
+.wide .hubtip{display:none}
+/* reordering by drag */
+.apps li.dragging{opacity:.35}
+.apps li.dragging .app{transform:scale(.94)}
+.hubtoast{position:fixed;z-index:11;left:50%;bottom:20px;padding:8px 14px;border-radius:10px;background:var(--card);color:var(--fg);
+  font:500 13px var(--font);box-shadow:var(--shadow2);pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .15s,transform .15s var(--ease)}
+.hubtoast.on{opacity:1;transform:translate(-50%,0)}
+.hubtoast.bad{color:var(--bad,#ff3b30)}
+/* "More": the other apps, by group */
+.drawer{margin:auto auto 10px 76px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;padding:8px;border:0;border-radius:16px;
+  background:var(--card);color:var(--fg);box-shadow:var(--shadow2)}
+.wide .drawer{margin-left:216px}
+.drawer::backdrop{background:rgba(0,0,0,.2)}
+.drawer h2{font:600 12px/1 var(--font);color:var(--mut);margin:0;padding:10px 8px 4px}
+.drawer .app{min-height:42px;padding-block:4px}
+.drawer .app img{width:30px;height:30px;border-radius:8px}
+.drawer .app[aria-current="page"]::before{display:none}
+/* "Machine": two tabs above the stage */
+.tabs{position:absolute;left:0;right:0;top:0;height:46px;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--side);box-shadow:inset 0 -.5px 0 var(--line2)}
+.tabs[hidden]{display:none}
+.tab{border:0;border-radius:9px;min-height:34px;padding:0 16px;background:transparent;color:var(--mut);font:600 13px var(--font);cursor:pointer}
+.tab:hover{background:var(--bg2)}
+.tab[aria-current="page"]{background:var(--card);color:var(--fg);box-shadow:var(--shadow)}
+.stage.tabbed iframe{top:46px;height:calc(100% - 46px)}
+.stage.tabbed .loading{top:46px}
+.stage{position:relative;flex:1;min-width:0;background:var(--bg)}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.stage iframe[hidden]{display:none}
+.loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-size:14px;background:var(--bg)}
+.loading[hidden]{display:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--acc);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
+/* short screens: tighter bar so Reload, Own window, Theme stay in view without scrolling */
+@media (min-width:601px) and (max-height:1000px){
+  .rail{padding-block:6px;gap:4px}
+  .app{min-height:38px;padding-block:4px}
+  .app img,.app .ico{width:30px;height:30px;border-radius:8px}
+  .tool{min-height:34px}
+  .tools{padding-top:4px}
+}
+/* phone: the bar goes to the bottom, icons only, the 8 entries without scrolling */
+@media (max-width:600px){
+  body{flex-direction:column-reverse}
+  .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));overflow:hidden;box-shadow:inset 0 .5px 0 var(--line2)}
+  .rail .top,.rail .apps{flex-direction:row;gap:0}
+  .rail .top{flex:1;min-width:0}
+  .rail .apps{flex:7;min-width:0}
+  .rail .apps li{flex:1;min-width:0;display:flex;justify-content:center}
+  #more,#more.has{display:flex;flex:1;min-width:0}
+  .rail .lbl,#wide,.hubtip{display:none}
+  .rail .app{min-height:48px;width:100%;justify-content:center;padding:6px 0}
+  .rail .app img,.rail .app .ico{width:34px;height:34px}
+  .rail .app .open{position:absolute;right:2px;box-shadow:0 0 0 2px var(--side)}
+  .app[aria-current="page"]::before{left:25%;right:25%;top:auto;bottom:-6px;width:auto;height:3px;border-radius:3px 3px 0 0}
+  .drawer,.wide .drawer{margin:auto auto 0;width:100%;max-width:100%;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  #drawerTools .tools{margin-top:8px}
+  #drawerTools .tool{min-height:44px}
+}

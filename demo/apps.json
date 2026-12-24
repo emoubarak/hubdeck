@@ -1,0 +1,9 @@
+[
+  {"id": "overview", "name": "Overview", "url": "/overview/"},
+  {"id": "dashboard", "name": "Notes", "url": "/demo/notes.html"},
+  {"id": "routines", "name": "Routines", "url": "/demo/notes.html#routines"},
+  {"id": "services", "name": "Services", "url": "/demo/notes.html#services", "group": "machine"},
+  {"id": "inference", "name": "Models", "url": "/demo/notes.html#models", "group": "machine"},
+  {"id": "camera", "name": "Camera", "url": "/demo/notes.html#camera", "group": "media"},
+  {"id": "harness", "name": "Harness", "url": "/harness/", "group": "tools"}
+]

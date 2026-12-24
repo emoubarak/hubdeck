@@ -1,0 +1,16 @@
+# synthetic instance used by --demo: no data source is contacted
+[[groups]]
+id = "machine"
+title = "Machine"
+kind = "tabs"
+icon = "services"
+
+[[groups]]
+id = "media"
+title = "Media"
+kind = "drawer"
+
+[[groups]]
+id = "tools"
+title = "Tools"
+kind = "drawer"

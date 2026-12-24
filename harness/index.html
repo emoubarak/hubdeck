@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harness</title>
+<link rel="icon" href="../icons/harness.png" type="image/png">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="harness.css">
+<script src="../inhub.js"></script>
+<script>try{const t=localStorage.getItem("hub.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="shell">
+  <aside class="scopes">
+    <h1>Harness</h1>
+    <label class="find"><span class="sr" id="ql">Search everything</span><input id="q" type="search" placeholder="Search everything" autocomplete="off"></label>
+    <div class="lg"><span id="ll">Language</span><div class="seg" id="lang" role="group" aria-labelledby="ll"><button type="button" data-l="en">EN</button><button type="button" data-l="fr">FR</button></div></div>
+    <nav id="nav" aria-label="Scope"></nav>
+    <div class="foot"><button class="btn mini" id="refresh" type="button">Refresh</button><span id="read" role="status"></span></div>
+  </aside>
+  <main id="main" tabindex="-1"><div class="skel" aria-hidden="true"><i></i><i></i><i></i></div></main>
+</div>
+<script type="module" src="harness.js"></script>
+</body>
+</html>

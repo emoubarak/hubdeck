@@ -1,0 +1,75 @@
+"""The instance: everything that belongs to one installation, outside the engine (see docs/instance.md).
+
+HUBDECK_HOME (default ~/.config/hubdeck) holds config.toml (written by hand, never rewritten), apps.json (the app list,
+rewritten when the bar is reordered) and icons/. HUBDECK_DATA (default ~/.local/share/hubdeck) holds caches and the
+summaries database. With HUBDECK_DEMO=1 both are ignored and synthetic data from demo/ is served.
+"""
+import json
+import os
+import pathlib
+import tomllib
+import urllib.parse
+
+ENGINE = pathlib.Path(__file__).resolve().parent
+DEMO = os.environ.get("HUBDECK_DEMO") == "1"
+HOME_DIR = ENGINE / "demo" if DEMO else pathlib.Path(os.environ.get("HUBDECK_HOME") or "~/.config/hubdeck").expanduser()
+DATA_DIR = pathlib.Path(os.environ.get("HUBDECK_DATA") or "~/.local/share/hubdeck").expanduser()
+
+# the two pages the engine serves itself, offered when the instance lists no app
+BUILTIN_APPS = [{"id": "overview", "name": "Overview", "url": "/overview/"}, {"id": "harness", "name": "Harness", "url": "/harness/"}]
+
+
+def _load():
+    f = HOME_DIR / "config.toml"
+    if not f.is_file():
+        return {}
+    with f.open("rb") as h:
+        return tomllib.load(h)
+
+
+CONFIG = _load()
+
+
+def section(*names):
+    """The table [a.b] of config.toml, {} when absent."""
+    d = CONFIG
+    for n in names:
+        d = d.get(n) if isinstance(d, dict) else None
+    return d if isinstance(d, dict) else {}
+
+
+def path(value):
+    """A path of config.toml: ~ and environment variables expanded, relative paths from the instance."""
+    if not value:
+        return None
+    p = pathlib.Path(os.path.expandvars(str(value))).expanduser()
+    return p if p.is_absolute() else HOME_DIR / p
+
+
+def apps_file():
+    return HOME_DIR / "apps.json"
+
+
+def apps():
+    f = apps_file()
+    if not f.is_file():
+        return [dict(a) for a in BUILTIN_APPS]
+    return json.loads(f.read_text())
+
+
+def dumps_apps(liste):
+    """One app per line, so a reorder is a readable diff."""
+    return "[\n" + ",\n".join("  " + json.dumps(a, ensure_ascii=False) for a in liste) + "\n]\n"
+
+
+def frame_src():
+    """What the hub may frame: [server] frame_src, else itself, any https origin and the http origins of the apps."""
+    explicit = os.environ.get("HUBDECK_FRAME_SRC") or section("server").get("frame_src")
+    if explicit:
+        return explicit
+    http = []
+    for a in apps():
+        u = urllib.parse.urlsplit(a.get("url", ""))
+        if u.scheme == "http" and u.netloc and f"http://{u.netloc}" not in http:
+            http.append(f"http://{u.netloc}")
+    return " ".join(["'self'", "https:", *http])

@@ -1,0 +1,73 @@
+"""What waits for you in the issue list and in the calendar today: pure functions, no I/O.
+
+A ticket is due from a line "Due: YYYY-MM-DD" (or "Échéance:") in its body; the labels statut:en-cours and statut:a-valider
+mean in progress and to review.
+"""
+import datetime
+import re
+
+DUE = re.compile(r"^[ \t]*(?:\*\*)?(?:[ÉE]ch[ée]ance|Due)[ \t]*:?[ \t]*(?:\*\*)?[ \t]*:?[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$", re.I | re.M)
+STATUS = ("statut:en-cours", "statut:a-valider")
+AUTOMATED = re.compile(r"(^|\n)routine:\s*\S")
+
+
+def visible_repos(gh, ui):
+    """the repos the issue source shows: hidden accounts and repos left out, forks and archives too unless shown"""
+    hide, show = (ui or {}).get("hide") or {}, (ui or {}).get("show") or []
+    for o in gh.get("owners", []):
+        if o.get("login") in hide.get("owners", []):
+            continue
+        for r in o.get("repos", []):
+            if r.get("full") in hide.get("repos", []) or ((r.get("fork") or r.get("archived")) and r.get("full") not in show):
+                continue
+            yield r
+
+
+def tickets_and_prs(gh, ui, today):
+    """one row per ticket (overdue or due today, and/or "To review"), and the open PRs whose CI fails"""
+    tickets, prs = [], []
+    for r in visible_repos(gh, ui):
+        for i in r.get("issues") or []:
+            m = DUE.search(str(i.get("body") or ""))
+            due = m.group(1) if m and m.group(1) <= today else ""
+            names = [l.get("name") for l in i.get("labels") or []]
+            review = next((n for n in names if n in STATUS), "") == "statut:a-valider"
+            if due or review:
+                tickets.append({"repo": r["full"], "n": i.get("n"), "title": i.get("title"), "url": i.get("url"), "due": due, "review": review})
+        for p in r.get("prs") or []:
+            if p.get("ci") in ("failure", "error"):
+                prs.append({"repo": r["full"], "n": p.get("n"), "title": p.get("title"), "url": p.get("url")})
+    tickets.sort(key=lambda t: (not t["due"], t["due"], t["repo"], t["n"] or 0))
+    return {"tickets": tickets, "prs": prs}
+
+
+def unread_accounts(gh, ui):
+    """what makes the issue source's answer incomplete: stale or failed reading, an account it could not read"""
+    hidden = ((ui or {}).get("hide") or {}).get("owners", [])
+    out = [str(gh[k]) for k in ("stale", "error") if gh.get(k)]
+    return out + [f"{o['login']}: {o['error']}" for o in gh.get("owners", []) if o.get("error") and o.get("login") not in hidden]
+
+
+def _local_day(stamp):
+    d = datetime.datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+    return (d.astimezone() if d.tzinfo else d).date()
+
+
+def due_today(e, today):
+    """an event whose deadline is today (its last day), not ticked, and that no automation handles. A window that stays
+    open after today (a VAT return from the 15th to the 24th) is not due yet."""
+    try:
+        if e.get("allDay"):
+            start = datetime.date.fromisoformat(e["start"][:10])
+            end = datetime.date.fromisoformat(e["end"][:10]) if e.get("end") else start + datetime.timedelta(days=1)
+            last = max(start, end - datetime.timedelta(days=1))
+        else:
+            start = _local_day(e["start"])
+            last = max(start, _local_day(e.get("end") or e["start"]))
+    except (KeyError, ValueError, TypeError):
+        return False
+    if last.isoformat() != today:
+        return False
+    if start.isoformat() in (e.get("done") or []) or (e.get("ro") and str(e.get("title") or "").startswith("✓")):
+        return False
+    return bool(e.get("ro")) or "inventory-reminder:" in (e.get("note") or "") or not AUTOMATED.search(e.get("note") or "")

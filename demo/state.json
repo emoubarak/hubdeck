@@ -1,0 +1,347 @@
+{
+ "at": {
+  "$ago": 5
+ },
+ "my_day": {
+  "tickets": [
+   {
+    "repo": "demo/shop",
+    "n": 12,
+    "title": "Renew the certificate",
+    "title_en": "Renew the certificate",
+    "url": "https://example.org/",
+    "due": {
+     "$day": 0
+    },
+    "review": false,
+    "place": "shop"
+   }
+  ],
+  "prs": []
+ },
+ "drafts": [],
+ "unread": [],
+ "reading": [],
+ "places": [
+  {
+   "id": "dashboard",
+   "name": "Notes",
+   "district": "Tools",
+   "down": [],
+   "sites": [],
+   "checked": true,
+   "routines_total": 2,
+   "routines_failed": [],
+   "routines_running": [],
+   "tickets": 3,
+   "ci_failed": [],
+   "status": "ok",
+   "url": "https://example.org/"
+  },
+  {
+   "id": "routines",
+   "name": "Routines",
+   "district": "Tools",
+   "down": [],
+   "sites": [],
+   "checked": true,
+   "routines_total": 2,
+   "routines_failed": [],
+   "routines_running": [],
+   "tickets": 3,
+   "ci_failed": [],
+   "status": "ok",
+   "url": "https://example.org/"
+  },
+  {
+   "id": "services",
+   "name": "Services",
+   "district": "Tools",
+   "down": [],
+   "sites": [],
+   "checked": true,
+   "routines_total": 2,
+   "routines_failed": [],
+   "routines_running": [],
+   "tickets": 3,
+   "ci_failed": [],
+   "status": "ok",
+   "url": "https://example.org/"
+  },
+  {
+   "id": "inference",
+   "name": "Models",
+   "district": "Agents",
+   "down": [],
+   "sites": [],
+   "checked": true,
+   "routines_total": 2,
+   "routines_failed": [],
+   "routines_running": [],
+   "tickets": 3,
+   "ci_failed": [],
+   "status": "ok",
+   "url": "https://example.org/"
+  },
+  {
+   "id": "shop",
+   "name": "Demo shop",
+   "district": "Business",
+   "down": [],
+   "sites": [],
+   "checked": true,
+   "routines_total": 2,
+   "routines_failed": [
+    "ia-demo-report"
+   ],
+   "routines_running": [],
+   "tickets": 3,
+   "ci_failed": [],
+   "status": "warn",
+   "url": "https://example.org/",
+   "icon": "🛒"
+  },
+  {
+   "id": "blog",
+   "name": "Demo blog",
+   "district": "Business",
+   "down": [],
+   "sites": [],
+   "checked": true,
+   "routines_total": 2,
+   "routines_failed": [],
+   "routines_running": [],
+   "tickets": 3,
+   "ci_failed": [],
+   "status": "ok",
+   "url": "https://example.org/",
+   "icon": "✍️"
+  }
+ ],
+ "routines": [
+  {
+   "name": "ia-demo-report",
+   "title": "Weekly sales report",
+   "about": "Builds the report",
+   "when": "every Monday at 06:00",
+   "paused": false,
+   "place": "shop",
+   "running": false,
+   "failed": true,
+   "last": {
+    "$ago": 7200
+   },
+   "next": null
+  },
+  {
+   "name": "ia-demo-digest",
+   "title": "News digest",
+   "about": "Summarises feeds",
+   "when": "every day at 07:00",
+   "paused": false,
+   "place": "blog",
+   "running": true,
+   "failed": false,
+   "last": {
+    "$ago": 90000
+   },
+   "next": null
+  }
+ ],
+ "sessions": [
+  {
+   "id": "a1b2c3d4",
+   "title": "Add the export button",
+   "title_en": "Add the export button",
+   "cwd": "~/repos/demo/shop",
+   "state": "working",
+   "idle_s": 12,
+   "machine": "desktop",
+   "place": "shop"
+  },
+  {
+   "id": "e5f6a7b8",
+   "title": "Choose a date format",
+   "title_en": "Choose a date format",
+   "cwd": "~/repos/demo/blog",
+   "state": "asks",
+   "idle_s": 140,
+   "machine": "laptop",
+   "place": "blog"
+  }
+ ],
+ "machines": [
+  {
+   "id": "desktop",
+   "name": "desktop",
+   "online": true,
+   "load": 2.4,
+   "cores": 16,
+   "cpu": 23,
+   "cpu_temp": 48,
+   "ram_used": 21474836480,
+   "ram_total": 68719476736,
+   "disk": 54,
+   "gpu": {
+    "util": 37,
+    "vram_used": 9200,
+    "vram_total": 20480,
+    "temp": 51
+   }
+  },
+  {
+   "id": "laptop",
+   "name": "laptop",
+   "online": true
+  },
+  {
+   "id": "phone",
+   "name": "phone",
+   "online": false
+  }
+ ],
+ "sites": [],
+ "tickets": {
+  "at": null,
+  "for_you": [
+   {
+    "repo": "demo/blog",
+    "n": 4,
+    "title": "Pick a theme",
+    "title_en": "Pick a theme",
+    "url": "https://example.org/",
+    "label": "statut:a-valider",
+    "place": "blog"
+   }
+  ],
+  "total": 18
+ },
+ "ci": [],
+ "agents": {
+  "running": [],
+  "waiting": [],
+  "done_24h": 3,
+  "failed_24h": []
+ },
+ "agenda": [
+  {
+   "title": "Team call",
+   "title_en": "Team call",
+   "start": {
+    "$day": 1,
+    "time": "T10:00:00"
+   },
+   "allDay": false,
+   "due": false
+  },
+  {
+   "title": "Domain renewal",
+   "title_en": "Domain renewal",
+   "start": {
+    "$day": 3
+   },
+   "allDay": true,
+   "due": false
+  }
+ ],
+ "backups": {
+  "jobs": [
+   {
+    "name": "backup",
+    "label": "Nightly backup",
+    "ok": true,
+    "last": {
+     "$ago": 21600
+    }
+   }
+  ],
+  "snapshots": [],
+  "max_hours": 26
+ },
+ "quota": {
+  "week": 42,
+  "resets": {
+   "$day": 3,
+   "time": "T08:00:00"
+  }
+ },
+ "openrouter": {
+  "month": 6.4,
+  "keys": [
+   {
+    "name": "demo-app",
+    "month": 4.1,
+    "limit": 10
+   },
+   {
+    "name": "scripts",
+    "month": 2.3,
+    "limit": 5
+   }
+  ]
+ },
+ "money": {
+  "currency": "$",
+  "source": "demo",
+  "invoices": {
+   "year": "2026",
+   "issued": 9,
+   "net_eur": 12400
+  },
+  "cash_in": {
+   "as_of": {
+    "$day": 0
+   },
+   "months": [
+    {
+     "month": "2026-09",
+     "eur": 1800
+    },
+    {
+     "month": "2026-10",
+     "eur": 2600
+    },
+    {
+     "month": "2026-11",
+     "eur": 2100
+    },
+    {
+     "month": "2026-12",
+     "eur": 1400
+    }
+   ]
+  }
+ },
+ "archived": [],
+ "loading": [],
+ "ui": {
+  "links": {
+   "agents": "",
+   "routines": "",
+   "calendar": ""
+  },
+  "districts": [
+   "Business",
+   "Tools",
+   "Agents"
+  ],
+  "main_machine": "desktop",
+  "machine_icons": {
+   "phone": "phone"
+  },
+  "labels": {
+   "statut:a-valider": "To approve"
+  },
+  "sources": [
+   "agenda",
+   "backups",
+   "machines",
+   "money",
+   "openrouter",
+   "quota",
+   "sessions",
+   "tickets",
+   "units"
+  ]
+ }
+}

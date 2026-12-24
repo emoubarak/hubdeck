@@ -1,0 +1,197 @@
+{
+ "languages": [
+  "en"
+ ],
+ "machine": "desktop",
+ "read": "09:00",
+ "global": {
+  "skills": [
+   {
+    "name": "release-notes",
+    "summary": {
+     "en": "Writes release notes",
+     "fr": "Writes release notes",
+     "cat": "docs",
+     "short": {
+      "en": "Writes release notes",
+      "fr": "Writes release notes"
+     }
+    },
+    "uses": {
+     "n": 14,
+     "month": 7,
+     "last": "2026-12-20"
+    }
+   },
+   {
+    "name": "web-check",
+    "summary": {
+     "en": "Checks a page in a browser",
+     "fr": "Checks a page in a browser",
+     "cat": "web",
+     "short": {
+      "en": "Checks a page in a browser",
+      "fr": "Checks a page in a browser"
+     }
+    },
+    "uses": {
+     "n": 9,
+     "month": 4,
+     "last": "2026-12-20"
+    }
+   },
+   {
+    "name": "sql-review",
+    "summary": {
+     "en": "Reviews migrations",
+     "fr": "Reviews migrations",
+     "cat": "dev",
+     "short": {
+      "en": "Reviews migrations",
+      "fr": "Reviews migrations"
+     }
+    },
+    "uses": {
+     "n": 4,
+     "month": 2,
+     "last": "2026-12-20"
+    }
+   }
+  ],
+  "hooks": [
+   {
+    "event": "PreToolUse",
+    "name": "secret-scan",
+    "matcher": "Bash",
+    "source": "",
+    "summary": {
+     "en": "Blocks commits with secrets",
+     "fr": "Blocks commits with secrets",
+     "cat": "guard",
+     "short": {
+      "en": "Blocks commits with secrets",
+      "fr": "Blocks commits with secrets"
+     }
+    }
+   }
+  ],
+  "plugins": [],
+  "mcp": [
+   {
+    "name": "docs-search",
+    "source": "global",
+    "summary": {
+     "en": "Searches documentation",
+     "fr": "Searches documentation",
+     "cat": "dev",
+     "short": {
+      "en": "Searches documentation",
+      "fr": "Searches documentation"
+     }
+    }
+   }
+  ],
+  "connectors": [],
+  "agents": [
+   {
+    "name": "reviewer",
+    "summary": {
+     "en": "Reviews a diff",
+     "fr": "Reviews a diff",
+     "cat": "dev",
+     "short": {
+      "en": "Reviews a diff",
+      "fr": "Reviews a diff"
+     }
+    }
+   }
+  ],
+  "commands": [],
+  "rules": [
+   {
+    "name": "style",
+    "summary": {
+     "en": "Code style rules",
+     "fr": "Code style rules",
+     "cat": "dev",
+     "short": {
+      "en": "Code style rules",
+      "fr": "Code style rules"
+     }
+    }
+   }
+  ],
+  "claude_md": 42,
+  "settings": [
+   [
+    "Model",
+    "default"
+   ]
+  ]
+ },
+ "pi": {
+  "present": false,
+  "skills": [],
+  "extensions": [],
+  "models": [],
+  "trusted": [],
+  "claude_md": 0,
+  "settings": []
+ },
+ "uses": {
+  "machines": [
+   "desktop"
+  ],
+  "since": "2026-10-01"
+ },
+ "projects": [
+  {
+   "name": "shop",
+   "owner": "demo",
+   "third_party": false,
+   "skills": [
+    {
+     "name": "deploy",
+     "summary": {
+      "en": "Deploys the shop",
+      "fr": "Deploys the shop",
+      "cat": "dev",
+      "short": {
+       "en": "Deploys the shop",
+       "fr": "Deploys the shop"
+      }
+     },
+     "uses": {
+      "n": 6,
+      "month": 3,
+      "last": "2026-12-20"
+     }
+    }
+   ],
+   "agents": [],
+   "commands": [],
+   "rules": [],
+   "hooks": [],
+   "plugins": [],
+   "mcp": [],
+   "claude_md": [
+    {
+     "name": "CLAUDE.md",
+     "lines": 30
+    }
+   ],
+   "memories": 3,
+   "summary": {
+    "en": "A demo shop",
+    "fr": "A demo shop",
+    "cat": "dev",
+    "short": {
+     "en": "A demo shop",
+     "fr": "A demo shop"
+    }
+   }
+  }
+ ],
+ "bare": 2,
+ "errors": []
+}

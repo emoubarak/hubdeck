@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview</title>
+<link rel="icon" href="../icons/overview.png" type="image/png">
+<link rel="stylesheet" href="../ui.css">
+<link rel="stylesheet" href="overview.css">
+<script src="../inhub.js"></script>
+<script>try{const t=localStorage.getItem("hub.theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<h1 class="top">Overview</h1>
+<section id="sky" class="sky calm" aria-live="polite">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="clouds" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p id="say" class="say">Looking around…</p>
+  <p id="sub" class="sub"></p>
+</section>
+<section id="needs" class="box needs" hidden></section>
+<section id="now" class="box"></section>
+<details id="places" class="fold"></details>
+<details id="week" class="fold"></details>
+<section id="machines" class="box"></section>
+<div class="pair">
+  <section id="ai" class="box"></section>
+  <section id="money" class="box"></section>
+</div>
+<details id="backups" class="fold"></details>
+<details id="tickets" class="fold"></details>
+<details id="archived" class="fold" hidden></details>
+<dialog id="detail" class="detail"></dialog>
+<script type="module" src="overview.js"></script>
+</body>
+</html>
