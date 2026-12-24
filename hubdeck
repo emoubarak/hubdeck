@@ -27,8 +27,11 @@ TEMPLATE = """# hubdeck configuration. Every table is optional; all keys: docs/i
 
 
 def config_path():
-    import config
-    return str(config.config_file())
+    """Without importing config.py, which fails on an unreadable file."""
+    named = os.environ.get("HUBDECK_CONFIG")
+    base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
+    home = os.environ.get("HUBDECK_HOME") or os.path.join(base, "hubdeck")
+    return os.path.expanduser(named or os.path.join(home, "config.toml"))
 
 
 def settings():

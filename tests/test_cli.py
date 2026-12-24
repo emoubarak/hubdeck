@@ -50,7 +50,8 @@ class Cli(unittest.TestCase):
         config.parent.mkdir(parents=True)
         config.write_text("[server\n")
         done = self.run_tool("doctor", "--json")
-        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(done.returncode, 1)
+        self.assertEqual(self.run_tool("config").returncode, 2)
 
 
 if __name__ == "__main__":
