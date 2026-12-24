@@ -51,7 +51,7 @@ that sends `X-Frame-Options` or `frame-ancestors 'none'` shows a blank frame. Al
 
 - Owns the side bar that frames your apps, the Overview page and the Harness page.
 - Does not proxy the framed apps, provide a login, or start, stop or fix anything on Overview.
-- Its only writes are the app order in `apps.json` (with an optional commit and push) and the Harness summaries.
+- Writes the app order to `apps.json` (with an optional commit and push), and caches translations and Harness summaries in its data folder.
 - Works with the sources you turn on, including [browser-agents](https://github.com/emoubarak/browser-agents) tasks, a routines page and Uptime Kuma. A source that is off is hidden and never called.
 
 ## Data sources
