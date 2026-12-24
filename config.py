@@ -68,8 +68,11 @@ def frame_src():
     if explicit:
         return explicit
     http = []
-    for a in apps():
-        u = urllib.parse.urlsplit(a.get("url", ""))
-        if u.scheme == "http" and u.netloc and f"http://{u.netloc}" not in http:
-            http.append(f"http://{u.netloc}")
+    try:
+        for a in apps():
+            u = urllib.parse.urlsplit(a.get("url", ""))
+            if u.scheme == "http" and u.netloc and f"http://{u.netloc}" not in http:
+                http.append(f"http://{u.netloc}")
+    except (OSError, ValueError, AttributeError, TypeError):   # a broken apps.json is reported by /apps.js
+        pass
     return " ".join(["'self'", "https:", *http])

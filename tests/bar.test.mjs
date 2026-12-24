@@ -51,6 +51,7 @@ test("All calm only when nothing needs you and every source was read", () => {
   assert.equal(v({}).say, "All calm, nothing needs you");
   assert.equal(v({needs: 1}).say, "1 thing needs you");
   assert.equal(v({sources: 0}).say, "No data source configured");
+  assert.equal(v({sources: 0, down: 1, needs: 1}).weather, "storm");
   for (const o of [{unread: ["Routines"]}, {reading: ["CI"]}, {needs: 2, unread: ["CI"]}]) {
     assert.doesNotMatch(v(o).say, /All calm/);
     assert.equal(v(o).weather, "cloudy");

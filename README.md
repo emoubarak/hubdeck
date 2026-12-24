@@ -14,7 +14,8 @@ and Harness (your Claude Code setup). Python standard library and plain JavaScri
 - Drag to reorder. The order is written to your instance's `apps.json`, and can be committed and pushed.
 - One light or dark theme, sent to every app that listens (`inhub.js` shows the receiving side).
 - Overview: places up or down, failed routines, agent sessions waiting for an answer, tickets due, calendar, machines,
-  AI spend, money, backups. Every source is off until configured. It says "All calm" only when every configured source was read.
+  AI spend, money, backups. Every source is off until configured. It does not say "All calm" while the issues, routines, CI,
+  calendar, browser-agents or Uptime Kuma source is unread; a failure of another source only leaves its section empty.
 - Harness: skills, hooks, plugins, MCP servers, rules and memories, global and per project. Names and counts only: no env
   value, hook command or server address leaves the machine's files.
 

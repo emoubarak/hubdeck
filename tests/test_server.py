@@ -125,3 +125,25 @@ def test_demo_mode_serves_synthetic_data():
     code = ("from overview import state; from harness import scan; d = state.state(); "
             "assert d['places'] and d['at'] > 0 and isinstance(d['agenda'][0]['start'], str); assert scan.scan()['projects']")
     subprocess.run([sys.executable, "-c", code], cwd=ENGINE, env={**os.environ, "HUBDECK_DEMO": "1"}, check=True)
+
+
+def test_a_broken_app_list_is_reported_not_fatal(hub):
+    _, _, home, base = hub
+    (home / "apps.json").write_text("[broken")
+    assert get(base + "/healthz")[0] == 200
+    with pytest.raises(urllib.error.HTTPError) as e:
+        get(base + "/apps.js")
+    assert e.value.code == 500
+
+
+def test_places_alone_are_a_source_and_their_units_are_read(monkeypatch):
+    from overview import state
+    places = [{"id": "p", "name": "P", "units": ["a.service"]}]
+    monkeypatch.setattr(state, "PLACES", places)
+    monkeypatch.setattr(state, "FALLBACK", "p")
+    monkeypatch.setattr(state, "_units", lambda: {"a.service": {"ActiveState": "active"}})
+    monkeypatch.setattr(state, "_timers", dict)
+    d = state._compute()
+    assert d["ui"]["sources"] == ["places"] and d["places"][0]["down"] == []
+    monkeypatch.setattr(state, "_units", lambda: {})
+    assert state._compute()["places"][0]["status"] == "down"
