@@ -162,7 +162,8 @@ def _my_day():
     if not gh or "owners" not in gh or data is None:
         raise RuntimeError("the issues source did not answer")
     ui = data.get("ui") or {}
-    return {**myday.tickets_and_prs(gh, ui, datetime.date.today().isoformat()), "problems": myday.unread_accounts(gh, ui)}
+    return {**myday.tickets_and_prs(gh, ui, datetime.date.today().isoformat(), tuple(c.get("status_labels") or myday.STATUS),
+                                    tuple(c.get("due_words") or myday.DUE_WORDS)), "problems": myday.unread_accounts(gh, ui)}
 
 
 def _translate(titles):
@@ -370,7 +371,7 @@ def _tickets():
         tree = _tree()
     except (OSError, ValueError, KeyError):
         return None
-    wanted = set(cfg("tickets").get("labels") or {"statut:a-valider": "To approve"})
+    wanted = set(cfg("tickets").get("labels") or {myday.STATUS[1]: "To approve"})
     repos, foryou = [], []
     for o in tree.get("owners", []):
         for r in o.get("repos", []):

@@ -1,13 +1,22 @@
 """What waits for you in the issue list and in the calendar today: pure functions, no I/O.
 
-A ticket is due from a line "Due: YYYY-MM-DD" (or "Échéance:") in its body; the labels statut:en-cours and statut:a-valider
+A ticket is due from a line "Due: YYYY-MM-DD" in its body (the word is configurable); two labels, configurable too,
 mean in progress and to review.
 """
 import datetime
 import re
 
-DUE = re.compile(r"^[ \t]*(?:\*\*)?(?:[ÉE]ch[ée]ance|Due)[ \t]*:?[ \t]*(?:\*\*)?[ \t]*:?[ \t]*(\d{4}-\d{2}-\d{2})[ \t]*$", re.I | re.M)
-STATUS = ("statut:en-cours", "statut:a-valider")
+DUE_WORDS = ("Due",)
+STATUS = ("status:in-progress", "status:to-review")
+
+
+def due_date(body, words=DUE_WORDS):
+    """the date of a "Due: YYYY-MM-DD" line, bold or not; "" without one"""
+    word = "|".join(map(re.escape, words))
+    m = re.search(rf"^[ \t]*(?:\*\*)?(?:{word})[ \t]*:?[ \t]*(?:\*\*)?[ \t]*:?[ \t]*(\d{{4}}-\d{{2}}-\d{{2}})[ \t]*$", body or "", re.I | re.M)
+    return m.group(1) if m else ""
+
+
 AUTOMATED = re.compile(r"(^|\n)routine:\s*\S")
 
 
@@ -23,15 +32,15 @@ def visible_repos(gh, ui):
             yield r
 
 
-def tickets_and_prs(gh, ui, today):
+def tickets_and_prs(gh, ui, today, status=STATUS, due_words=DUE_WORDS):
     """one row per ticket (overdue or due today, and/or "To review"), and the open PRs whose CI fails"""
     tickets, prs = [], []
     for r in visible_repos(gh, ui):
         for i in r.get("issues") or []:
-            m = DUE.search(str(i.get("body") or ""))
-            due = m.group(1) if m and m.group(1) <= today else ""
+            due = due_date(str(i.get("body") or ""), due_words)
+            due = due if due <= today else ""
             names = [l.get("name") for l in i.get("labels") or []]
-            review = next((n for n in names if n in STATUS), "") == "statut:a-valider"
+            review = next((n for n in names if n in status), "") == status[1]
             if due or review:
                 tickets.append({"repo": r["full"], "n": i.get("n"), "title": i.get("title"), "url": i.get("url"), "due": due, "review": review})
         for p in r.get("prs") or []:

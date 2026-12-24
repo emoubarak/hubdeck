@@ -5,7 +5,7 @@ UI = {"hide": {"owners": ["gone"], "repos": ["me/hidden"]}, "show": ["me/fork-sh
 
 
 def issue(n, due=None, *labels):
-    return {"n": n, "title": f"t{n}", "url": f"u{n}", "body": f"x\n**Échéance :** {due}\n" if due else "x", "labels": [{"name": x} for x in labels]}
+    return {"n": n, "title": f"t{n}", "url": f"u{n}", "body": f"x\n**Due:** {due}\n" if due else "x", "labels": [{"name": x} for x in labels]}
 
 
 def gh(*repos, **extra):
@@ -13,8 +13,8 @@ def gh(*repos, **extra):
 
 
 def test_overdue_due_today_and_to_review_but_not_later_nor_in_progress():
-    r = {"full": "me/a", "issues": [issue(1, "2026-12-19"), issue(2, TODAY), issue(3, "2026-12-24"), issue(4, None, "statut:en-cours"),
-                                    issue(5, None, "statut:a-valider"), issue(6, "2026-12-21", "statut:a-valider")]}
+    r = {"full": "me/a", "issues": [issue(1, "2026-12-19"), issue(2, TODAY), issue(3, "2026-12-24"), issue(4, None, "status:in-progress"),
+                                    issue(5, None, "status:to-review"), issue(6, "2026-12-21", "status:to-review")]}
     got = myday.tickets_and_prs(gh(r), UI, TODAY)["tickets"]
     assert [t["n"] for t in got] == [1, 6, 2, 5]   # overdue first; #6 is one row, both reasons
     assert got[1]["due"] and got[1]["review"]
@@ -54,3 +54,9 @@ def test_calendar_deadline_of_today_not_done():
     assert not myday.due_today(event("2026-12-15", "2026-12-25"), TODAY)       # a window open until the 24th
     assert myday.due_today(event("2026-12-15", "2026-12-24"), TODAY)           # its last day
     assert myday.due_today({"allDay": False, "start": f"{TODAY}T14:00:00", "end": f"{TODAY}T15:00:00", "done": []}, TODAY)
+
+
+def test_custom_labels_and_due_word():
+    r = {"full": "me/a", "issues": [issue(1, None, "wip:review"), {**issue(2, None), "body": "**Deadline :** 2026-01-01"}]}
+    got = myday.tickets_and_prs(gh(r), UI, TODAY, ("wip:doing", "wip:review"), ("Deadline",))["tickets"]
+    assert [(t["n"], t["review"]) for t in got] == [(2, False), (1, True)]

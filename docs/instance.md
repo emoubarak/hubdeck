@@ -61,7 +61,7 @@ Each table turns a source on; without it, nothing is called and the section is h
 | `overview.machines` | `local` (this machine's id), `names = {tailnet label = "Name"}`, `icons` | `/proc`, `nvidia-smi`, `sensors`, `tailscale status` |
 | `overview.kuma` | `db` (Uptime Kuma's SQLite, read only), `local_hosts` | |
 | `overview.inventory` | `url`, `auto_district` (adds live business projects), `icons` | `{projects: [{id, name, status, section, summary, links, repo_list}]}` |
-| `overview.issues` | `url`, `prefs_url` | `{owners: [{login, repos: [{full, issues: [{n, title, url, body, labels}], prs: [{n, title, url, ci}]}]}]}`; a ticket is due from a `Due: YYYY-MM-DD` line |
+| `overview.issues` | `url`, `prefs_url`, `status_labels = ["in progress", "to review"]` (default `status:in-progress`, `status:to-review`), `due_words` (default `Due`) | `{owners: [{login, repos: [{full, issues: [{n, title, url, body, labels}], prs: [{n, title, url, ci}]}]}]}`; a ticket is due from a `Due: YYYY-MM-DD` line |
 | `overview.tickets` | `cache` (file), `labels = {label = "Name"}` | `{tree: <same owners shape>}` |
 | `overview.ci` | `repos`, `branches` | `gh api` (repos default to the tickets cache) |
 | `overview.agenda` | `url` (gets `from`, `to`), `link` | `{events: [{title, start, end, allDay, done, note, ro}]}` |

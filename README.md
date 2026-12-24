@@ -72,7 +72,7 @@ They cover the bar layout, the theme handshake, the HTTP paths, reordering (with
 
 - The Overview sources expect specific JSON shapes (docs/instance.md). They were written for one setup, so most users will
   turn on a few of them and write small adapters for the rest.
-- Ticket labels for "to review" and "in progress" are `statut:a-valider` and `statut:en-cours`.
+- The harness page is in English with a French switch.
 - The Harness page reads Claude Code's on-disk layout, which can change between versions.
 
 MIT licence. Third-party notices: [NOTICE.md](NOTICE.md).
