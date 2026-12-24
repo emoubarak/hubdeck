@@ -366,9 +366,11 @@ def _local_load():
     m = {"load": float(open("/proc/loadavg").read().split()[0]), "cores": os.cpu_count(), "cpu": cpu,
          "ram_used": mem["MemTotal"] - mem["MemAvailable"], "ram_total": mem["MemTotal"], "disk": round(disk.used / disk.total * 100)}
     g = _run(["nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu", "--format=csv,noheader,nounits"], timeout=4)
-    if g.strip():
+    try:          # an error message (driver updated, not reloaded) or "[N/A]" is no reading: the page goes on without
         u, mu, mt, t = [x.strip() for x in g.split("\n")[0].split(",")]
         m["gpu"] = {"util": int(u), "vram_used": int(mu), "vram_total": int(mt), "temp": round(float(t))}
+    except ValueError:
+        pass
     try:
         s = json.loads(_run(["sensors", "-j"], timeout=4) or "{}")
         for chip, v in s.items():
