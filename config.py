@@ -1,6 +1,6 @@
 """The instance: everything that belongs to one installation, outside the engine (see docs/instance.md).
 
-HUBDECK_HOME (default ~/.config/hubdeck) holds config.toml (written by hand, never rewritten), apps.json (the app list,
+HUBDECK_HOME (default ~/.config/hubdeck) holds config.toml (written by hand, never rewritten), secrets.env, apps.json (the app list,
 rewritten when the bar is reordered) and icons/. HUBDECK_DATA (default ~/.local/share/hubdeck) holds caches and the
 summaries database. With HUBDECK_DEMO=1 both are ignored and synthetic data from demo/ is served.
 """
@@ -12,21 +12,40 @@ import urllib.parse
 
 ENGINE = pathlib.Path(__file__).resolve().parent
 DEMO = os.environ.get("HUBDECK_DEMO") == "1"
-HOME_DIR = ENGINE / "demo" if DEMO else pathlib.Path(os.environ.get("HUBDECK_HOME") or "~/.config/hubdeck").expanduser()
+XDG_CONFIG = pathlib.Path(os.environ.get("XDG_CONFIG_HOME") or "~/.config").expanduser()
+HOME_DIR = ENGINE / "demo" if DEMO else pathlib.Path(os.environ.get("HUBDECK_HOME") or XDG_CONFIG / "hubdeck").expanduser()
 DATA_DIR = pathlib.Path(os.environ.get("HUBDECK_DATA") or "~/.local/share/hubdeck").expanduser()
 
 # the two pages the engine serves itself, offered when the instance lists no app
 BUILTIN_APPS = [{"id": "overview", "name": "Overview", "url": "/overview/"}, {"id": "harness", "name": "Harness", "url": "/harness/"}]
 
 
+def config_file():
+    """config.toml of the instance, else the file HUBDECK_CONFIG names (which wins)."""
+    named = None if DEMO else os.environ.get("HUBDECK_CONFIG")
+    return pathlib.Path(named).expanduser() if named else HOME_DIR / "config.toml"
+
+
+def load_secrets():
+    """secrets.env of the instance (KEY=value lines) into the environment; a variable already set wins."""
+    f = HOME_DIR / "secrets.env"
+    if DEMO or not f.is_file():
+        return
+    for line in f.read_text().splitlines():
+        key, eq, value = line.strip().removeprefix("export ").partition("=")
+        if eq and not key.startswith("#"):
+            os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+
+
 def _load():
-    f = HOME_DIR / "config.toml"
+    f = config_file()
     if not f.is_file():
         return {}
     with f.open("rb") as h:
         return tomllib.load(h)
 
 
+load_secrets()
 CONFIG = _load()
 
 

@@ -1,0 +1,14 @@
+[project]
+name = "hubdeck"
+version = "0.1.0"
+description = "One window with a side bar that holds your self-hosted and local web apps."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false

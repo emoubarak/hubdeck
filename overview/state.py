@@ -16,12 +16,14 @@ import socket
 import sqlite3
 import ssl
 import subprocess
+import sys
 import threading
 import time
 import urllib.error
 import urllib.request
 
 import config
+import engine
 
 try:
     from . import myday, sessions_scan
@@ -166,20 +168,31 @@ def _my_day():
                                     tuple(c.get("due_words") or myday.DUE_WORDS)), "problems": myday.unread_accounts(gh, ui)}
 
 
+def _ask_translation(c, prompt, titles):
+    """[overview.translate] command (prompt and JSON list as its last arguments) when set, else the [engine] setting"""
+    if c.get("command"):
+        return _run([*c["command"], prompt, titles], timeout=120)
+    try:
+        return engine.unfenced(engine.ask(config.section("engine"), f"{prompt}\n{titles}", timeout=120))
+    except engine.EngineError as error:
+        print(f"translate: {error}", file=sys.stderr)
+        return ""
+
+
 def _translate(titles):
-    """Titles to English, once each, by the configured command (the JSON list is its last argument); kept on disk"""
+    """Titles to English, once each, by the configured model; kept on disk"""
     c, cache = cfg("translate"), config.DATA_DIR / "titles.json"
     try:
         known = json.loads(cache.read_text())
     except (OSError, ValueError):
         known = {}
     todo = [t for t in titles if t not in known]
-    if todo and c.get("command"):
+    if todo and (c.get("command") or config.section("engine")):
         keep = ", ".join(c.get("keep_names") or [])
         prompt = ("Translate each title to natural English. Keep proper names exactly as written, never translate them: "
                   + (keep + ", " if keep else "") + "people, brands, products, tools and code words. If a title is already English, "
                   "return it unchanged. Answer with a JSON object {\"<original>\": \"<english>\"}.")
-        out = _run([*c["command"], prompt, json.dumps(todo, ensure_ascii=False)], timeout=120)
+        out = _ask_translation(c, prompt, json.dumps(todo, ensure_ascii=False))
         try:
             done = json.loads(out)
             known.update({k: v for k, v in done.items() if k in todo and isinstance(v, str) and v.strip()})

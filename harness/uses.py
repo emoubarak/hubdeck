@@ -1,7 +1,7 @@
 """How many sessions used each skill, kept in the same SQLite base as the summaries (history survives deleted transcripts).
 
-A use = the skill was loaded, typed as /command, or one of its scripts was run (~/.claude/learn/skillhits.py, the definition
-of the skills catalogue). Background sessions (claude -p) do not count; a resumed session does not count its copied history.
+A use = the skill was loaded, typed as /command, or one of its scripts was run (as defined by the
+module that [harness] skill_hits names). Background sessions (claude -p) do not count; a resumed session does not count its copied history.
 """
 import glob
 import importlib.util

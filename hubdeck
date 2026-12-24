@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""hubdeck: one window with a side bar that holds your local web apps.
+
+Config: ~/.config/hubdeck/config.toml, HUBDECK_HOME moves the folder, HUBDECK_CONFIG names the file.
+"""
+import argparse
+import os
+import pathlib
+import shutil
+import sys
+
+ENGINE_DIR = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ENGINE_DIR))
+
+import verbs  # noqa: E402
+
+TEMPLATE = """# hubdeck configuration. Every table is optional; all keys: docs/instance.md
+# [server]
+# host = "127.0.0.1"
+# port = 8530
+#
+# A model, only for translation and Harness summaries. There is no default.
+# [engine]
+# type = "command"            # or "openai", with base_url and model
+# command = ["my-agent", "-p"]
+"""
+
+
+def config_path():
+    import config
+    return str(config.config_file())
+
+
+def settings():
+    """The effective configuration, read again so that an unreadable file is an error and not a traceback."""
+    import tomllib
+    path = pathlib.Path(config_path())
+    user = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    server = {"host": "127.0.0.1", "port": 8530, **user.get("server", {})}
+    return {**user, "server": server}
+
+
+def checks():
+    import config
+    out = []
+    try:
+        apps = config.apps()
+        out.append(("ok", "apps", f"{len(apps)} in the bar"))
+    except (OSError, ValueError) as error:
+        out.append(("failure", "apps", f"{config.apps_file()}: {error}"))
+    if config.HOME_DIR.resolve().is_relative_to(ENGINE_DIR) and not config.DEMO:
+        out.append(("warning", "instance", "inside the engine repository: a reorder is refused"))
+    data = settings()
+    overview = data.get("overview", {})
+    wants_model = ("translate" in overview and not overview["translate"].get("command"))
+    model = data.get("engine")
+    if model and model.get("type") == "command" and model.get("command"):
+        found = shutil.which(os.path.expanduser(model["command"][0]))
+        out.append(("ok" if found else "warning", "engine", found or f"{model['command'][0]} not found"))
+    elif model:
+        complete = model.get("type") == "openai" and model.get("base_url") and model.get("model")
+        out.append(("ok", "engine", model["base_url"]) if complete else ("warning", "engine", "incomplete [engine] table"))
+    elif wants_model:
+        out.append(("warning", "engine", "translation is on but no [engine] is configured"))
+    if "ci" in overview and not shutil.which("gh"):
+        out.append(("warning", "gh", "not found: CI status will be missing"))
+    return out
+
+
+def build_tool():
+    return verbs.Tool("hubdeck", str(ENGINE_DIR / "hubdeck"), config_path, TEMPLATE, settings,
+                      units={"hubdeck": ("serve", ())}, checks=checks, variables=("HUBDECK_DATA",))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="hubdeck", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("serve", help="run the web page (HOST and PORT override [server])")
+    p.add_argument("--demo", action="store_true", help="synthetic data, nothing of this machine is read")
+    p = sub.add_parser("summaries", help="Harness page summaries: missing, fill, set")
+    p.add_argument("args", nargs=argparse.REMAINDER)
+    verbs.add_common_verbs(sub)
+    a = ap.parse_args(argv)
+    if a.command == "serve":
+        import server
+        server.main()
+        return 0
+    if a.command == "summaries":
+        os.execv(sys.executable, [sys.executable, str(ENGINE_DIR / "harness" / "db.py"), *a.args])
+    return verbs.run_common_verb(build_tool(), a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

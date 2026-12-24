@@ -1,8 +1,11 @@
 #!/usr/bin/env -S uv run -q --with cairosvg python
 """Icon family of the hub's apps: one 512 grid, one gradient per app, white glyph on two levels of depth.
 uv run --with cairosvg python icons-src/build.py [out]  (your own glyphs: add entries to APPS)  ->  out/<id>.svg, <id>-{96,192,512}.png, <id>-maskable-{192,512}.png, <id>-apple.png."""
-import os, sys
+import os
+import sys
+
 import cairosvg
+
 S = 'fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"'
 BACK = 'fill="#fff" fill-opacity=".42"'
 # id: (top, bottom, glyph). {c} = colour of cut-outs (lower gradient colour)
@@ -13,7 +16,7 @@ APPS = {
  "routines": ("#5fdc6b", "#1d9e46", f'<path d="M368 198A126 126 0 1 0 382 256" {S} stroke-width="34"/><path d="M384 128v74h-74" {S} stroke-width="34"/><path d="M256 190v70l44 30" {S} stroke-opacity=".75" stroke-width="28"/>'),
  "browser-agents": ("#4cb4ff", "#0a63e0", f'<rect x="108" y="132" width="268" height="224" rx="46" {BACK}/><path d="M108 198v-20a46 46 0 0 1 46-46h176a46 46 0 0 1 46 46v20z" fill="#fff"/><circle cx="150" cy="165" r="11" fill="{{c}}"/><circle cx="184" cy="165" r="11" fill="{{c}}" fill-opacity=".55"/><path d="M240 236l160 62-68 28-30 68z" fill="#fff" stroke="{{c}}" stroke-width="18" stroke-linejoin="round"/>'),
  "inventory": ("#ffb340", "#ee7b00", f'<path d="M256 112l134 70-134 70-134-70z" fill="#fff"/><path d="M116 212l124 64v128l-100-52q-24-12-24-40z" fill="#fff" fill-opacity=".72"/><path d="M396 212l-124 64v128l100-52q24-12 24-40z" {BACK}/>'),
- "services": ("#8e9bb3", "#46536b", f'<rect x="120" y="128" width="272" height="112" rx="38" fill="#fff"/><rect x="120" y="272" width="272" height="112" rx="38" fill="#fff" fill-opacity=".62"/><circle cx="176" cy="184" r="19" fill="#30d158"/><circle cx="176" cy="328" r="19" fill="#30d158"/><path d="M240 184h92M240 328h92" fill="none" stroke="{{c}}" stroke-opacity=".5" stroke-width="22" stroke-linecap="round"/>'),
+ "services": ("#8e9bb3", "#46536b", '<rect x="120" y="128" width="272" height="112" rx="38" fill="#fff"/><rect x="120" y="272" width="272" height="112" rx="38" fill="#fff" fill-opacity=".62"/><circle cx="176" cy="184" r="19" fill="#30d158"/><circle cx="176" cy="328" r="19" fill="#30d158"/><path d="M240 184h92M240 328h92" fill="none" stroke="{c}" stroke-opacity=".5" stroke-width="22" stroke-linecap="round"/>'),
  "phone": ("#c77dff", "#8a2be2", f'<rect x="236" y="152" width="140" height="208" rx="38" {BACK}/><rect x="144" y="112" width="156" height="288" rx="44" fill="#fff"/><path d="M200 152h44" fill="none" stroke="{{c}}" stroke-opacity=".5" stroke-width="18" stroke-linecap="round"/><circle cx="222" cy="350" r="20" fill="{{c}}"/>'),
  "camera": ("#ff6b81", "#d61f45", f'<path d="M196 152l16-24q10-14 28-14h32q18 0 28 14l16 24z" {BACK}/><rect x="108" y="152" width="296" height="228" rx="60" fill="#fff"/><circle cx="256" cy="266" r="72" fill="{{c}}"/><circle cx="256" cy="266" r="38" fill="#fff" fill-opacity=".4"/><circle cx="356" cy="202" r="14" fill="{{c}}"/>'),
  "harness": ("#f0a37c", "#c2552d", f'<path d="M256 112l134 66-134 66-134-66z" fill="#fff"/><path d="M122 256l134 66 134-66" {S} stroke-opacity=".75" stroke-width="32"/><path d="M122 330l134 66 134-66" {S} stroke-opacity=".45" stroke-width="32"/>'),

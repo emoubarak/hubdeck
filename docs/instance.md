@@ -4,8 +4,11 @@ The engine reads two folders, outside its own repository:
 
 | Folder | Default | Holds |
 |---|---|---|
-| `HUBDECK_HOME` | `~/.config/hubdeck` | `config.toml`, `apps.json`, `icons/` |
+| `HUBDECK_HOME` | `~/.config/hubdeck` | `config.toml`, `secrets.env`, `apps.json`, `icons/` |
 | `HUBDECK_DATA` | `~/.local/share/hubdeck` | `titles.json`, `harness.db` |
+
+`HUBDECK_CONFIG` names another config file and wins over the one in `HUBDECK_HOME`. `secrets.env` holds `KEY=value`
+lines (mode 600); a variable already set wins.
 
 Environment: `HOST`, `PORT`, `HUBDECK_FRAME_SRC`, `HARNESS_DB`, `CLAUDE_CONFIG_DIR`, `PI_CODING_AGENT_DIR`, `HUBDECK_DEMO=1`
 (or `--demo`). Paths accept `~` and `$VARS`; relative ones start at `HUBDECK_HOME`. Restart after editing `config.toml`.
@@ -45,6 +48,20 @@ message = "Hub: sidebar order changed"
 "/old/" = "/overview/"
 ```
 
+## Model
+
+`[engine]` is the model behind ticket title translation and `hubdeck summaries fill`. There is no default.
+
+```toml
+[engine]
+type = "command"                     # the prompt goes to stdin, unless an argument is "{prompt}"
+command = ["my-agent", "-p"]
+# type = "openai"                    # any OpenAI-compatible endpoint
+# base_url = "http://127.0.0.1:8080/v1"
+# model = "..."
+# api_key_env = "MY_API_KEY"         # the name of the variable, never the key
+```
+
 ## Overview sources
 
 Each table turns a source on; without it, nothing is called and the section is hidden.
@@ -70,7 +87,7 @@ Each table turns a source on; without it, nothing is called and the section is h
 | `overview.openrouter` | `key_env`, `key_file` | a management key |
 | `overview.money` | one of `command` (run in `HUBDECK_HOME`), `file`, `url`; `currency`, `source` | `{invoices: {year, issued, net_eur}, cash_in: {as_of, months: [{month, eur}]}}` |
 | `overview.backups` | `units = {unit = "Label"}`, `journal_unit`, `journal_pattern` (groups `repo`, `state`, `at`), `max_hours` | journal lines; state `ok` is good |
-| `overview.translate` | `command`, `keep_names` | the command gets a prompt and a JSON list as last arguments and prints `{original: english}` |
+| `overview.translate` | `keep_names`, `command` | titles go to `[engine]`, or to `command` when set (prompt and JSON list as its last arguments); the answer is `{original: english}` |
 
 ## Harness page
 
@@ -82,6 +99,6 @@ third_party_owners = []              # folders of clones, listed apart
 # claude_dir, pi_dir, inventory_dir (<owner>--<repo>.json with "summary"), catalogue (hand-written summaries, JSON)
 # skill_hits = "path.py"             # module with file_hits(path) and LINKS, to count skill uses
 # peer_transcripts = ["~/sync/*/projects"]
-# summarize = ["my-llm", "--json"]   # used by: python3 harness/db.py fill
+# summarize = ["my-llm", "--json"]   # optional: overrides [engine] for `hubdeck summaries fill`
 # extensions = { name = ["English", "French"] }
 ```

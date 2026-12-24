@@ -19,33 +19,50 @@ and Harness (your Claude Code setup). Python standard library and plain JavaScri
 - Harness: skills, hooks, plugins, MCP servers, rules and memories, global and per project. Names and counts only: no env
   value, hook command or server address leaves the machine's files.
 
-## Requirements
+## Install
 
-- Python 3.11 or later. Node 22 to run the JavaScript tests.
-- Linux for Overview (it reads `/proc` and `systemctl --user`). The bar itself has no Linux call.
-
-## Try it
+Python 3.11 or later, no dependencies. Linux for Overview (it reads `/proc` and `systemctl --user`); the bar itself has
+no Linux call.
 
 ```sh
 git clone https://github.com/emoubarak/hubdeck && cd hubdeck
-python3 server.py --demo          # http://127.0.0.1:8530/ with synthetic data, nothing on your machine is read
+ln -s "$PWD/hubdeck" ~/.local/bin/hubdeck
+hubdeck serve --demo              # http://127.0.0.1:8530/ with synthetic data, nothing on your machine is read
+hubdeck install                   # writes the config and a systemd user unit; --enable starts it
+hubdeck doctor
 ```
 
-## Use it
+## Use
+
+List your apps in `apps.json`, next to the config, then run `hubdeck serve`:
 
 ```sh
-mkdir -p ~/.config/hubdeck
 cat > ~/.config/hubdeck/apps.json <<'JSON'
 [
   {"id": "overview", "name": "Overview", "url": "/overview/"},
   {"id": "grafana", "name": "Grafana", "url": "http://localhost:3000/"}
 ]
 JSON
-python3 server.py
+hubdeck serve
 ```
 
 An app shows in the hub only if it allows framing from the hub's address (`Content-Security-Policy: frame-ancestors`). One
-that sends `X-Frame-Options` or `frame-ancestors 'none'` shows a blank frame. All keys: [docs/instance.md](docs/instance.md).
+that sends `X-Frame-Options` or `frame-ancestors 'none'` shows a blank frame. `hubdeck --help` lists every verb.
+
+## Configuration
+
+`~/.config/hubdeck/config.toml`, or `config.toml` in the folder `HUBDECK_HOME`, or the file named by `HUBDECK_CONFIG`.
+Secrets go in `secrets.env` of that folder (mode 600) or in the environment. All keys: [docs/instance.md](docs/instance.md).
+
+Two features call a language model: translating ticket titles and writing Harness summaries. Both stay off until you
+choose one; there is no default:
+
+```toml
+[engine]
+type = "command"                  # any command line agent; the prompt goes to stdin, or to "{prompt}"
+command = ["my-agent", "-p"]
+# or: type = "openai", base_url = "http://127.0.0.1:8080/v1", model = "...", api_key_env = "..."
+```
 
 ## Scope
 
@@ -53,6 +70,14 @@ that sends `X-Frame-Options` or `frame-ancestors 'none'` shows a blank frame. Al
 - Does not proxy the framed apps, provide a login, or start, stop or fix anything on Overview.
 - Writes the app order to `apps.json` (with an optional commit and push), and caches translations and Harness summaries in its data folder.
 - Works with the sources you turn on, including [browser-agents](https://github.com/emoubarak/browser-agents) tasks, a routines page and Uptime Kuma. A source that is off is hidden and never called.
+
+## Works with
+
+Each one is optional; without it, its section is hidden and it is never called.
+
+- [browser-agents](https://github.com/emoubarak/browser-agents) if present: its tasks on Overview.
+- A routines page, a calendar, a ticket feed, Uptime Kuma, a project inventory, a web terminal: through the URLs and files of [docs/instance.md](docs/instance.md).
+- Claude Code, pi and Antigravity if present: the sessions on Overview and the Harness page read their local files. These readers are the only harness-specific code (`harness/`, `overview/sessions_scan.py`).
 
 ## Data sources
 
@@ -63,13 +88,12 @@ Links checked 2026-12-24.
 - AI spend: official [OpenRouter key API](https://openrouter.ai/docs/features/provisioning-api-keys), with a management key.
 - Issues, calendar, routines, quota, money and browser tasks: the URLs, files or commands you set, in the shapes of [docs/instance.md](docs/instance.md).
 - Agent sessions and Harness: local Claude Code, pi and Antigravity files.
-- Translation and summaries, if set: your command receives the text to translate or describe.
+- Translation and summaries, if set: your model (`[engine]`) receives the text to translate or describe.
 
 ## Tests
 
 ```sh
-pip install pytest
-python3 -m pytest -q tests
+uv run pytest -q tests
 node --test tests/*.mjs
 ```
 
@@ -93,4 +117,6 @@ They cover the bar layout, the theme handshake, the HTTP paths, reordering (with
 - The harness page is in English with a French switch.
 - The Harness page reads Claude Code's on-disk layout, which can change between versions.
 
-MIT licence. Third-party notices: [NOTICE.md](NOTICE.md).
+## License
+
+MIT. Third-party notices: [NOTICE.md](NOTICE.md).

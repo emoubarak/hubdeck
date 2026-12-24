@@ -1,0 +1,6 @@
+name = "hubdeck"
+summary = "One window with a side bar that holds your self-hosted and local web apps."
+command = "hubdeck"
+skill = "skills/hubdeck"
+approvals = false
+engine = true
