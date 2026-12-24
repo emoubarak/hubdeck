@@ -47,6 +47,24 @@ python3 server.py
 An app shows in the hub only if it allows framing from the hub's address (`Content-Security-Policy: frame-ancestors`). One
 that sends `X-Frame-Options` or `frame-ancestors 'none'` shows a blank frame. All keys: [docs/instance.md](docs/instance.md).
 
+## Scope
+
+- Owns the side bar that frames your apps, the Overview page and the Harness page.
+- Does not proxy the framed apps, provide a login, or start, stop or fix anything on Overview.
+- Its only writes are the app order in `apps.json` (with an optional commit and push) and the Harness summaries.
+- Works with the sources you turn on, including [browser-agents](https://github.com/emoubarak/browser-agents) tasks, a routines page and Uptime Kuma. A source that is off is hidden and never called.
+
+## Data sources
+
+Links checked 2026-12-24.
+
+- Machines and units: local `/proc`, `systemctl --user`, `nvidia-smi`, `sensors`, `tailscale status`; other machines over `ssh`.
+- CI: official GitHub API through [`gh`](https://cli.github.com/manual/).
+- AI spend: official [OpenRouter key API](https://openrouter.ai/docs/features/provisioning-api-keys), with a management key.
+- Issues, calendar, routines, quota, money and browser tasks: the URLs, files or commands you set, in the shapes of [docs/instance.md](docs/instance.md).
+- Agent sessions and Harness: local Claude Code, pi and Antigravity files.
+- Translation and summaries, if set: your command receives the text to translate or describe.
+
 ## Tests
 
 ```sh
