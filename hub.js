@@ -1,5 +1,5 @@
 import {APPS, GROUPS, START} from "./apps.js";
-import {layout, flatten, startApp, originOf, readyApp} from "./bar.js";
+import {layout, flatten, startApp, originOf, readyApp, isExternal} from "./bar.js";
 
 const $ = (s) => document.querySelector(s);
 const list = $("#apps"), stage = $("#stage"), loading = $("#loading"), tip = document.createElement("div");
@@ -19,16 +19,21 @@ const ALLOW = "clipboard-read; clipboard-write; fullscreen; microphone; camera; 
 let plan = layout(APPS, GROUPS);
 const byId = (id) => APPS.find((x) => x.id === id);
 const entryOf = (id) => plan.bar.find((e) => e.apps.some((a) => a.id === id));
-// a tabbed entry opens on the tab seen last
-const preferred = (e) => e.apps.find((a) => a.id === store.get(`hub.${e.id}`)) || e.apps[0];
+// a tabbed entry opens on the tab seen last, framed ones first: an external tab opens apart, from its own tab
+const preferred = (e) => e.apps.find((a) => a.id === store.get(`hub.${e.id}`) && !isExternal(a)) || e.apps.find((a) => !isExternal(a)) || e.apps[0];
 const tabEntry = (id) => plan.bar.find((e) => e.tabbed && e.id === id);
 
-function link(id, name, icon) {
+function link(id, name, icon, external = false) {
   const el = document.createElement("a");
   el.className = "app"; el.href = `#${id}`; el.dataset.id = id;
-  el.setAttribute("aria-label", name);
+  el.setAttribute("aria-label", external ? `${name} (opens in a new window)` : name);
   el.innerHTML = `<img src="icons/${icon}.png" alt="" width="36" height="36"><span class="lbl"></span><span class="open" hidden title="Open in the hub"></span>`;
   el.querySelector(".lbl").textContent = name;
+  if (external) {
+    const ext = document.createElement("span");
+    ext.className = "ext"; ext.setAttribute("aria-hidden", "true"); ext.textContent = "↗";
+    el.append(ext);
+  }
   return el;
 }
 // a click on the entry already showing closes it (frees its RAM); a click on another switches
@@ -36,6 +41,7 @@ function wire(el, apps, pick) {
   el.addEventListener("click", (e) => {
     e.preventDefault();
     if (e.ctrlKey || e.metaKey || e.shiftKey) { popout(pick()); return; }
+    if (isExternal(pick())) { if (drawer.open) drawer.close(); popout(pick()); return; }
     const open = apps.some((a) => a.id === current && frames.has(a.id));
     if (drawer.open) drawer.close();
     if (open) close(apps.map((a) => a.id)); else show(pick().id);
@@ -47,7 +53,7 @@ function wire(el, apps, pick) {
   el.addEventListener("blur", hideTip);
 }
 for (const e of plan.bar) {
-  const li = document.createElement("li"), el = link(e.id, e.name, e.icon);
+  const li = document.createElement("li"), el = link(e.id, e.name, e.icon, e.apps.length === 1 && isExternal(e.apps[0]));
   li.dataset.entry = e.id; wire(el, e.apps, () => preferred(e));
   li.append(el); list.append(li);
 }
@@ -55,7 +61,7 @@ for (const g of plan.more) {
   const h = document.createElement("h2"), ul = document.createElement("ul");
   h.textContent = g.title; ul.className = "apps"; ul.dataset.group = g.group; ul.setAttribute("aria-label", g.title);
   for (const a of g.apps) {
-    const li = document.createElement("li"), el = link(a.id, a.name, a.id);
+    const li = document.createElement("li"), el = link(a.id, a.name, a.id, isExternal(a));
     li.dataset.entry = a.id; wire(el, [a], () => a);
     li.append(el); ul.append(li);
   }
@@ -173,6 +179,11 @@ addEventListener("message", (e) => {
 function show(id) {
   const group = tabEntry(id);
   const a = group ? preferred(group) : byId(id) || byId(startApp("", APPS, GROUPS, START));
+  if (isExternal(a)) {   // forbids framing (#1): own window instead of a blank frame; the framed app stays as it was
+    popout(a);
+    history.replaceState(null, "", current ? `#${current}` : location.pathname + location.search);
+    return;
+  }
   let f = frames.get(a.id);
   if (!f) {
     f = document.createElement("iframe");

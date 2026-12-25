@@ -64,7 +64,14 @@ hubdeck serve
 ```
 
 An app shows in the hub only if it allows framing from the hub's address (`Content-Security-Policy: frame-ancestors`). One
-that sends `X-Frame-Options` or `frame-ancestors 'none'` shows a blank frame. `hubdeck --help` lists every verb.
+that sends `X-Frame-Options` or `frame-ancestors 'none'` shows a blank frame, unless it declares `"external": true` in
+`apps.json`: it keeps its bar entry (marked ↗) and a click opens it in a new window instead of framing it.
+
+```json
+{"id": "agent-ui", "name": "Agent UI", "url": "https://my-machine:8443/", "external": true}
+```
+
+`hubdeck --help` lists every verb.
 
 ## Configuration
 

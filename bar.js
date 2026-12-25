@@ -26,10 +26,16 @@ export function flatten(barIds, moreIds, {bar, more}) {
   return [...inBar, ...more.flatMap((g) => moreIds[g.group] || g.apps.map((a) => a.id))];
 }
 
-// the address wins (#id, #group), else the start app, else the first one
+// an app that forbids framing ("external": true in apps.json) opens in its own window, never in a frame
+export const isExternal = (a) => a?.external === true;
+
+// the address wins (#id, #group), else the start app, else the first one;
+// an external app is never the start: opening a window on page load is blocked, so the first framable app shows
 export function startApp(hash, apps, groups = [], start = "overview") {
-  if (groups.some((g) => g.id === hash && g.kind === "tabs") && apps.some((a) => a.group === hash)) return hash;
-  return (apps.find((a) => a.id === hash) || apps.find((a) => a.id === start) || apps[0]).id;
+  if (groups.some((g) => g.id === hash && g.kind === "tabs") && apps.some((a) => a.group === hash && !isExternal(a))) return hash;
+  const framable = apps.filter((a) => !isExternal(a));
+  const pick = framable.find((a) => a.id === hash) || framable.find((a) => a.id === start) || framable[0] || apps[0];
+  return pick.id;
 }
 
 // an app's address may be relative to the hub ("/overview/")

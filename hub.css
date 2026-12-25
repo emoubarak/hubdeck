@@ -23,6 +23,8 @@ body{display:flex;overflow:hidden}
 .app .open{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--side)}
 .wide .app .open,.drawer .app .open{position:static;margin-left:auto;box-shadow:none}
 .app .open[hidden]{display:none}
+.app .ext{position:absolute;right:7px;top:5px;font-size:11px;line-height:1;color:var(--mut)}
+.wide .app .ext,.drawer .app .ext{position:static;margin-left:auto}
 .tool{min-height:40px;color:var(--mut)}
 .tool svg{flex:none;width:20px;height:20px;margin:0 8px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tool svg .fill{fill:currentColor;stroke:none}
@@ -88,6 +90,7 @@ body{display:flex;overflow:hidden}
   .rail .app{min-height:48px;width:100%;justify-content:center;padding:6px 0}
   .rail .app img,.rail .app .ico{width:34px;height:34px}
   .rail .app .open{position:absolute;right:2px;box-shadow:0 0 0 2px var(--side)}
+  .rail .app .ext{right:3px;top:3px}
   .app[aria-current="page"]::before{left:25%;right:25%;top:auto;bottom:-6px;width:auto;height:3px;border-radius:3px 3px 0 0}
   .drawer,.wide .drawer{margin:auto auto 0;width:100%;max-width:100%;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   #drawerTools .tools{margin-top:8px}

@@ -1,7 +1,7 @@
 // node --test tests/*.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {layout, flatten, startApp, readyApp, originOf} from "../bar.js";
+import {layout, flatten, startApp, readyApp, originOf, isExternal} from "../bar.js";
 import {verdict} from "../overview/verdict.js";
 
 const GROUPS = [{id: "machine", title: "Machine", kind: "tabs", icon: "services"}, {id: "music", title: "Music", kind: "drawer"}, {id: "tools", title: "Tools", kind: "drawer"}];
@@ -26,6 +26,21 @@ test("without groups the list is a plain bar", () => {
   const plan = layout(APPS);
   assert.equal(plan.bar.length, APPS.length);
   assert.deepEqual(plan.more, []);
+});
+
+test("an external app opens apart, never as the start app", () => {
+  const EXT = [{id: "ext", name: "Ext", url: "https://ext.example/", external: true}, {id: "plain", name: "Plain", url: "/p"}];
+  assert.equal(isExternal(EXT[0]), true);
+  assert.equal(isExternal(EXT[1]), false);
+  assert.equal(isExternal({external: "true"}), false);
+  assert.equal(isExternal(null), false);
+  assert.equal(startApp("", EXT), "plain");            // first app is external: skipped
+  assert.equal(startApp("ext", EXT), "plain");          // the address names it, still not on load
+  assert.equal(startApp("", EXT, [], "ext"), "plain");  // configured start is external: skipped
+  assert.equal(startApp("plain", EXT), "plain");
+  assert.equal(startApp("", [EXT[0]]), "ext");          // nothing framable: the app itself
+  const onlyExtGroup = [{id: "x", name: "X", url: "/x", group: "g", external: true}, {id: "y", name: "Y", url: "/y"}];
+  assert.equal(startApp("g", onlyExtGroup, [{id: "g", title: "G", kind: "tabs"}]), "y");
 });
 
 test("the start app opens unless the address names one", () => {

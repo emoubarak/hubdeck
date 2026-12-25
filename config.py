@@ -89,6 +89,8 @@ def frame_src():
     http = []
     try:
         for a in apps():
+            if a.get("external") is True:   # never framed, its origin needs no frame-src allowance
+                continue
             u = urllib.parse.urlsplit(a.get("url", ""))
             if u.scheme == "http" and u.netloc and f"http://{u.netloc}" not in http:
                 http.append(f"http://{u.netloc}")

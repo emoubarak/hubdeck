@@ -19,6 +19,11 @@ A list, in bar order: `id`, `name`, `url` (absolute or relative to the hub), opt
 `focus` (give the frame the keyboard). `icons/<id>.png` (96 px) comes from the instance, else from the engine, else a
 letter tile. `icons-src/build.py` draws a matching icon family. This file is rewritten by a reorder.
 
+An app that forbids framing (it sends `Content-Security-Policy: frame-ancestors 'none'` or `X-Frame-Options`, so it would
+show a blank frame) declares `"external": true`. It still sits in the bar, marked ↗; clicking it (or its tab, or
+Alt+number) opens it in a new window instead of framing it, and it is never the app opened on load. Framed apps are
+unchanged.
+
 ## config.toml
 
 ```toml

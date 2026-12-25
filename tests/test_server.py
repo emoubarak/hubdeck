@@ -50,6 +50,19 @@ def test_pages_and_the_app_list(hub):
     assert get(base + "/icons/nothing.png")[1]["Content-Type"] == "image/svg+xml"
 
 
+def test_an_external_app_is_listed_but_needs_no_frame_allowance(hub):
+    config, _, home, base = hub
+    (home / "apps.json").write_text(config.dumps_apps([
+        {"id": "a", "name": "A", "url": "/overview/"},
+        {"id": "ext", "name": "Ext", "url": "http://localhost:99/", "external": True},
+        {"id": "b", "name": "B", "url": "http://localhost:9/"},
+    ]))
+    _, headers, body = get(base + "/apps.js")
+    assert b'"id": "ext"' in body and b'"external": true' in body   # the flag reaches the hub page
+    csp = headers["Content-Security-Policy"]
+    assert "http://localhost:9" in csp and "http://localhost:99" not in csp   # only framed origins are allowed
+
+
 def test_no_file_outside_the_served_folders(hub):
     config, *_, base = hub
     config.CONFIG["static"] = {"/x/": os.path.join(ENGINE, "demo")}
