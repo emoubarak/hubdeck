@@ -18,6 +18,7 @@ no Linux call.
 
 ```sh
 git clone https://github.com/emoubarak/hubdeck && cd hubdeck
+mkdir -p ~/.local/bin
 ln -s "$PWD/hubdeck" ~/.local/bin/hubdeck
 hubdeck serve --demo              # synthetic data, nothing on your machine is read
 ```
