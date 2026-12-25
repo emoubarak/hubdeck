@@ -8,7 +8,8 @@ them on their own machine and are tired of one tab or one installed app per tool
 - **Switching keeps your place.** Each app is loaded on first click and kept, so it never reloads when you come back.
 - **One page to check.** Overview gathers failed routines, agents waiting for an answer, tickets due and machines, from
   the sources you turn on.
-- **See your Claude Code setup.** The Harness page lists skills, hooks, plugins, MCP servers, rules and memories.
+- **See your agent setup.** The Harness page lists the skills, hooks, plugins, MCP servers, rules and memories of
+  Claude Code, and pi's alongside.
 
 ## Install
 
