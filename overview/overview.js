@@ -307,4 +307,18 @@ async function refresh() {
 }
 refresh();
 setInterval(() => { if (!document.hidden) refresh(); }, POLL);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); syncMotion(); });
+
+/* Pause infinite CSS animations when hidden, unfocused, or idle (60 s) so 120 Hz displays stay cool. */
+let idleT = null;
+function syncMotion() {
+  const still = document.hidden || !document.hasFocus();
+  document.body.classList.toggle("still", still);
+  clearTimeout(idleT);
+  if (!still) idleT = setTimeout(() => document.body.classList.add("still"), 60000);
+}
+for (const ev of ["pointermove", "pointerdown", "keydown", "wheel", "focus"]) {
+  window.addEventListener(ev, syncMotion, { passive: true });
+}
+window.addEventListener("blur", syncMotion);
+syncMotion();

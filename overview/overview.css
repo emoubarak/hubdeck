@@ -11,7 +11,8 @@ body { max-width: 1240px; margin: 0 auto; padding: 16px 18px 48px; }
 .sun { position: absolute; right: 9%; top: 22px; width: 64px; height: 64px; border-radius: 50%; background: #fff3c4;
   box-shadow: 0 0 40px 14px rgba(255,236,170,.75); animation: breathe 10s ease-in-out infinite; transition: opacity 1s; }
 .sky.cloudy .sun { opacity: .35; } .sky.storm .sun { opacity: 0; }
-.clouds i { position: absolute; height: 26px; border-radius: 26px; background: rgba(255,255,255,.75); opacity: 0; transition: opacity 1s; animation: drift 60s linear infinite; }
+.clouds i { position: absolute; height: 26px; border-radius: 26px; background: rgba(255,255,255,.75); opacity: 0; transition: opacity 1s; }
+.sky.cloudy .clouds i, .sky.storm .clouds i { animation: drift 60s linear infinite; }
 .clouds i::before { content: ""; position: absolute; left: 22%; top: -14px; width: 46%; height: 30px; border-radius: 50%; background: inherit; }
 .clouds i:nth-child(1) { width: 120px; top: 26px; left: 52%; }
 .clouds i:nth-child(2) { width: 90px; top: 58px; left: 70%; animation-duration: 80s; }
@@ -30,6 +31,7 @@ body { max-width: 1240px; margin: 0 auto; padding: 16px 18px 48px; }
   :root:not([data-theme="light"]) .sun { background: #f4f1de; box-shadow: 0 0 30px 8px rgba(240,236,210,.35); width: 46px; height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+body.still *, body.still *::before, body.still *::after { animation-play-state: paused !important; }
 
 /* palette of the drawings (as in Local inference) */
 :root{--pcb:#e7e7ec;--pcb-l:#d3d3da;--pcb-d:#c3c3cc;--gold:#d9b45b;--cell:#cfcfd7}
