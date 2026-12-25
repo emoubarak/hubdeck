@@ -83,10 +83,10 @@ moreBtn.addEventListener("mouseenter", () => showTip(moreBtn));
 moreBtn.addEventListener("mouseleave", hideTip);
 drawer.addEventListener("click", (e) => { if (e.target === drawer) drawer.close(); });   // the backdrop
 
-// Phone: Reload, Own window and Theme do not fit beside the apps: they go in "More".
+// Phone: Reload, Own window and Theme do not fit beside the apps: they go in "More" (when there is one).
 const phone = matchMedia("(max-width:600px)");
 function placeTools() {
-  (phone.matches ? $("#drawerTools") : $(".rail")).append(tools);
+  (phone.matches && plan.more.length ? $("#drawerTools") : $(".rail")).append(tools);
 }
 phone.addEventListener("change", placeTools);
 placeTools();

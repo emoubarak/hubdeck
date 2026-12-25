@@ -74,16 +74,17 @@ body{display:flex;overflow:hidden}
   .tool{min-height:34px}
   .tools{padding-top:4px}
 }
-/* phone: the bar goes to the bottom, icons only, the 8 entries without scrolling */
+/* phone: the bar goes to the bottom, icons only, scrolling sideways when there are many apps */
 @media (max-width:600px){
   body{flex-direction:column-reverse}
   .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));overflow:hidden;box-shadow:inset 0 .5px 0 var(--line2)}
   .rail .top,.rail .apps{flex-direction:row;gap:0}
-  .rail .top{flex:1;min-width:0}
-  .rail .apps{flex:7;min-width:0}
-  .rail .apps li{flex:1;min-width:0;display:flex;justify-content:center}
-  #more,#more.has{display:flex;flex:1;min-width:0}
-  .rail .lbl,#wide,.hubtip{display:none}
+  .rail .top{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .rail .apps{flex:none}
+  .rail .apps li{flex:none;display:flex;justify-content:center}
+  #more.has{flex:none;min-width:0}
+  .rail .tools{flex-direction:row;flex:none;padding-top:0;box-shadow:inset .5px 0 0 var(--line2)}
+  .rail .lbl,.rail .tool span,#wide,.hubtip{display:none}
   .rail .app{min-height:48px;width:100%;justify-content:center;padding:6px 0}
   .rail .app img,.rail .app .ico{width:34px;height:34px}
   .rail .app .open{position:absolute;right:2px;box-shadow:0 0 0 2px var(--side)}
