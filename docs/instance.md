@@ -1,6 +1,6 @@
 # Instance
 
-The engine reads two folders, outside its own repository:
+The engine reads two folders, outside its own repository or in its gitignored `instance/` folder:
 
 | Folder | Default | Holds |
 |---|---|---|

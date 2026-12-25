@@ -134,6 +134,13 @@ def test_reorder_never_commits_to_the_engine_repository(hub, monkeypatch):
         post(base, ["a", "b"])
 
 
+def test_reorder_accepts_the_gitignored_instance_folder(hub, monkeypatch):
+    config, server, home, base = hub                 # the fixture's instance folder is named instance/
+    monkeypatch.setattr(server, "ROOT", home.parent)   # so it is <engine>/instance: allowed
+    assert post(base, ["b", "a"])
+    assert [a["id"] for a in config.apps()] == ["b", "a"]
+
+
 def test_demo_mode_serves_synthetic_data():
     code = ("from overview import state; from harness import scan; d = state.state(); "
             "assert d['places'] and d['at'] > 0 and isinstance(d['agenda'][0]['start'], str); assert scan.scan()['projects']")

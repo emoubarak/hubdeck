@@ -38,8 +38,8 @@ def reorder(order):
         raise ValueError("the ids do not match the app list")
     if config.DEMO or (order == [a["id"] for a in apps] and target.is_file()):
         return False
-    if target.resolve().is_relative_to(ROOT):
-        raise ValueError("the instance is inside the engine: set HUBDECK_HOME outside it")
+    if target.resolve().is_relative_to(ROOT) and not target.resolve().is_relative_to(ROOT / "instance"):
+        raise ValueError("the instance is inside the engine: use its gitignored instance/ folder or set HUBDECK_HOME outside it")
     target.parent.mkdir(parents=True, exist_ok=True)
     tmp = target.with_suffix(".tmp")
     tmp.write_text(config.dumps_apps([by_id[i] for i in order]))
