@@ -1,10 +1,38 @@
 # Hubdeck
 
-One window with a side bar that holds your self-hosted and local web apps, for people who run several of them on their own
-machine and are tired of one tab or one installed app per tool. It adds two pages of its own: Overview (what needs you now)
-and Harness (your Claude Code setup). Python standard library and plain JavaScript, no build step.
+<p align="center"><img src="docs/overview.png" alt="Overview page in the hub, with synthetic demo data" width="90%"></p>
 
-![Overview page in the hub, with synthetic demo data](docs/overview.png)
+**All your self-hosted web apps in one window, with a page that says what needs you.** For people who run several of
+them on their own machine and are tired of one tab or one installed app per tool.
+
+- **Switching keeps your place.** Each app is loaded on first click and kept, so it never reloads when you come back.
+- **One page to check.** Overview gathers failed routines, agents waiting for an answer, tickets due and machines, from
+  the sources you turn on.
+- **See your Claude Code setup.** The Harness page lists skills, hooks, plugins, MCP servers, rules and memories.
+
+## Install
+
+Python 3.11 or later, no dependencies. Linux for Overview (it reads `/proc` and `systemctl --user`); the bar itself has
+no Linux call.
+
+```sh
+git clone https://github.com/emoubarak/hubdeck && cd hubdeck
+ln -s "$PWD/hubdeck" ~/.local/bin/hubdeck
+hubdeck serve --demo              # synthetic data, nothing on your machine is read
+```
+
+```
+hubdeck on http://127.0.0.1:8530/
+```
+
+Then make it yours:
+
+```sh
+hubdeck install                   # writes the config and a systemd user unit; --enable starts it
+hubdeck doctor
+```
+
+No build step: the server is Python standard library, the pages are plain JavaScript.
 
 ## Features
 
@@ -18,19 +46,6 @@ and Harness (your Claude Code setup). Python standard library and plain JavaScri
   calendar, browser-agents or Uptime Kuma source is unread; a failure of another source only leaves its section empty.
 - Harness: skills, hooks, plugins, MCP servers, rules and memories, global and per project. Names and counts only: no env
   value, hook command or server address leaves the machine's files.
-
-## Install
-
-Python 3.11 or later, no dependencies. Linux for Overview (it reads `/proc` and `systemctl --user`); the bar itself has
-no Linux call.
-
-```sh
-git clone https://github.com/emoubarak/hubdeck && cd hubdeck
-ln -s "$PWD/hubdeck" ~/.local/bin/hubdeck
-hubdeck serve --demo              # http://127.0.0.1:8530/ with synthetic data, nothing on your machine is read
-hubdeck install                   # writes the config and a systemd user unit; --enable starts it
-hubdeck doctor
-```
 
 ## Use
 
