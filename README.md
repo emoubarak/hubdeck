@@ -1,15 +1,29 @@
-# Hubdeck
+<div align="center">
 
-<p align="center"><img src="docs/overview.png" alt="Overview page in the hub, with synthetic demo data" width="90%"></p>
+# hubdeck
 
-**All your self-hosted web apps in one window, with a page that says what needs you.** For people who run several of
-them on their own machine and are tired of one tab or one installed app per tool.
+**All your self-hosted web apps in one persistent window, with an Overview of what needs your attention and a view of your agent setup.**
 
-- **Switching keeps your place.** Each app is loaded on first click and kept, so it never reloads when you come back.
-- **One page to check.** Overview gathers failed routines, agents waiting for an answer, tickets due and machines, from
-  the sources you turn on.
-- **See your agent setup.** The Harness page lists the skills, hooks, plugins, MCP servers, rules and memories of
-  Claude Code, and pi's alongside.
+[![License: MIT](https://img.shields.io/badge/license-MIT-3a9bff)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3a9bff)
+![Zero Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-30d158)
+
+<p>
+  <a href="#install">Quick Start</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#use">Usage</a> ·
+  <a href="#configuration">Configuration</a>
+</p>
+
+<img src="docs/overview.png" alt="Hubdeck Overview page with synthetic demo data" width="95%">
+
+</div>
+
+---
+
+- **Zero reload on switch:** each app opens in a persistent iframe on first click and stays alive in the background.
+- **One Overview to check:** gathers failed routines, waiting coding agents, due issues, calendar events, machines, and API spend from the sources you enable.
+- **Agent setup inspector:** lists skills, hooks, plugins, MCP servers, rules, and memories across your installed coding agents.
 
 ## Install
 
