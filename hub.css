@@ -76,22 +76,22 @@ body{display:flex;overflow:hidden}
   .tool{min-height:34px}
   .tools{padding-top:4px}
 }
-/* phone: the bar goes to the bottom, icons only, scrolling sideways when there are many apps */
+/* phone: the bar goes to the bottom, apps only, scrolling sideways when there are many */
 @media (max-width:600px){
   body{flex-direction:column-reverse}
-  .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;padding:6px 4px calc(6px + env(safe-area-inset-bottom));overflow:hidden;box-shadow:inset 0 .5px 0 var(--line2)}
-  .rail .top,.rail .apps{flex-direction:row;gap:0}
-  .rail .top{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));overflow:hidden;box-shadow:inset 0 .5px 0 var(--line2)}
+  .rail .top,.rail .apps{flex-direction:row;gap:4px}
+  .rail .top{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .rail .apps{flex:none}
   .rail .apps li{flex:none;display:flex;justify-content:center}
-  #more.has{flex:none;min-width:0}
-  .rail .tools{flex-direction:row;flex:none;padding-top:0;box-shadow:inset .5px 0 0 var(--line2)}
+  #more.has{flex:none;min-width:46px}
+  .rail .tools{display:none}
   .rail .lbl,.rail .tool span,#wide,.hubtip{display:none}
-  .rail .app{min-height:48px;width:100%;justify-content:center;padding:6px 0}
+  .rail .app{min-width:46px;min-height:46px;width:auto;justify-content:center;padding:6px}
   .rail .app img,.rail .app .ico{width:34px;height:34px}
-  .rail .app .open{position:absolute;right:2px;box-shadow:0 0 0 2px var(--side)}
+  .rail .app .open{position:absolute;right:3px;top:3px;box-shadow:0 0 0 2px var(--side)}
   .rail .app .ext{right:3px;top:3px}
-  .app[aria-current="page"]::before{left:25%;right:25%;top:auto;bottom:-6px;width:auto;height:3px;border-radius:3px 3px 0 0}
+  .app[aria-current="page"]::before{left:25%;right:25%;top:auto;bottom:0;width:auto;height:3px;border-radius:3px 3px 0 0}
   .drawer,.wide .drawer{margin:auto auto 0;width:100%;max-width:100%;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   #drawerTools .tools{margin-top:8px}
   #drawerTools .tool{min-height:44px}
