@@ -59,7 +59,7 @@ No build step: the server is Python standard library, the pages are plain JavaSc
 - One light or dark theme, sent to every app that listens (`inhub.js` shows the receiving side).
 - Overview: places up or down, failed routines, agent sessions waiting for an answer, tickets due, calendar, machines,
   AI spend, money, backups. Every source is off until configured. It does not say "All calm" while the issues, routines, CI,
-  calendar, browser-agents or Uptime Kuma source is unread; a failure of another source only leaves its section empty.
+  calendar, browsie or Uptime Kuma source is unread; a failure of another source only leaves its section empty.
 - Harness: skills, hooks, plugins, MCP servers, rules and memories, global and per project. Names and counts only: no env
   value, hook command or server address leaves the machine's files.
 
@@ -107,13 +107,13 @@ command = ["my-agent", "-p"]
 - Owns the side bar that frames your apps, the Overview page and the Harness page.
 - Does not proxy the framed apps, provide a login, or start, stop or fix anything on Overview.
 - Writes the app order to `apps.json` (with an optional commit and push), and caches translations and Harness summaries in its data folder.
-- Works with the sources you turn on, including [browser-agents](https://github.com/emoubarak/browser-agents) tasks, a routines page and Uptime Kuma. A source that is off is hidden and never called.
+- Works with the sources you turn on, including [browsie](https://github.com/emoubarak/browsie) tasks, a routines page and Uptime Kuma. A source that is off is hidden and never called.
 
 ## Works with
 
 Each one is optional; without it, its section is hidden and it is never called.
 
-- [browser-agents](https://github.com/emoubarak/browser-agents) if present: its tasks on Overview.
+- [browsie](https://github.com/emoubarak/browsie) if present: its tasks on Overview.
 - A routines page, a calendar, a ticket feed, Uptime Kuma, a project inventory, a web terminal: through the URLs and files of [docs/instance.md](docs/instance.md).
 - Claude Code, pi and Antigravity if present: the sessions on Overview and the Harness page read their local files. These readers are the only harness-specific code (`harness/`, `overview/sessions_scan.py`).
 

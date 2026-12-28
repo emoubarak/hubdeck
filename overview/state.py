@@ -418,7 +418,7 @@ def failure_for_you(t):
 
 
 def _agents():
-    tasks = _get(cfg("browser_agents")["url"], timeout=3)
+    tasks = _get(cfg("browsie")["url"], timeout=3)
     if tasks is None:
         return None
     tasks = tasks if isinstance(tasks, list) else tasks.get("tasks", [])
@@ -601,7 +601,7 @@ def keep_warm(every=300):
 def ui():
     """what the page needs from the instance"""
     machines = MACHINE_CFG
-    return {"links": {k: cfg(t).get("link", "") for k, t in (("agents", "browser_agents"), ("routines", "routines"), ("calendar", "agenda"))},
+    return {"links": {k: cfg(t).get("link", "") for k, t in (("agents", "browsie"), ("routines", "routines"), ("calendar", "agenda"))},
             "districts": OVERVIEW.get("districts") or list(dict.fromkeys(p.get("district", "Apps") for p in PLACES)),
             "main_machine": LOCAL, "machine_icons": machines.get("icons") or {}, "labels": cfg("tickets").get("labels") or {},
             "sources": sorted([k for k, v in OVERVIEW.items() if isinstance(v, dict)] + (["places"] if PLACES else []))}
@@ -628,7 +628,7 @@ def wants_units():
 
 def _compute():
     local = [("units", _units, wants_units(), {}), ("timers", _timers, wants_units(), {}), ("kuma", _kuma, bool(cfg("kuma").get("db")), []),
-             ("tickets", _tickets, bool(cfg("tickets").get("cache")), None), ("agents", _agents, bool(cfg("browser_agents").get("url")), None),
+             ("tickets", _tickets, bool(cfg("tickets").get("cache")), None), ("agents", _agents, bool(cfg("browsie").get("url")), None),
              ("terms", _terminals, bool(cfg("terminals").get("url")), []), ("agenda", _agenda, bool(cfg("agenda").get("url")), []),
              ("quota", _quota, bool(cfg("quota").get("url")), None), ("hermes", _hermes, bool(cfg("hermes").get("jobs")), []),
              ("local", _local_sessions, on("sessions"), []),
@@ -751,7 +751,7 @@ def _compute():
     # "All calm" needs every source of "Needs you" read: the ones that failed, and the ones still being read
     slow = {k: n for k, n in (("my_day", "Issues"), ("routines_app", "Routines"), ("ci", "CI")) if k in _bg}
     unread = [n for k, n in slow.items() if _bg[k].failed]
-    unread += [n for k, n in (("agenda", "Calendar"), ("agents", "Browser agents"), ("kuma", "Uptime Kuma")) if k in used and r[k] is None]
+    unread += [n for k, n in (("agenda", "Calendar"), ("agents", "Browsie"), ("kuma", "Uptime Kuma")) if k in used and r[k] is None]
     unread += waits["problems"]
     reading = [n for k, n in slow.items() if remote[k] is None and not _bg[k].failed]
 

@@ -1,7 +1,7 @@
 /* Overview: everything you run, read in the order of the questions you open it for.
    1. Does anything need me?   → the sky (one sentence) and "Needs you" (what, why, and a button that says what it opens)
    2. What is running now?     → "Working now": per machine, a moving wire to the place each Claude session works on;
-                                 running browser-agent missions and routines; idle sessions folded in one line
+                                 running Browsie missions and routines; idle sessions folded in one line
    3. Is everything healthy?   → "Places": one tile per place, the ring means health and nothing else
    4. What is coming?          → "This week"
    5. Do the resources hold?    → "Machines" (how busy), "AI usage" and "Money"
@@ -60,8 +60,8 @@ function needList(d) {
   for (const p of d.places) for (const x of p.down) rows.push({ act: "place:" + p.id, verb: "Details", ic: "fire", tone: "down", p: p.id, what: x, why: "Down" });
   for (const r of d.routines.filter((r) => r.failed)) rows.push({ act: "routine:" + r.name, verb: "Details", ic: "warn", tone: "down", p: r.place, what: routineName(r), why: `Failed ${since(r.last)}` });
   for (const c of d.ci.filter((c) => ["failure", "timed_out", "startup_failure"].includes(c.conclusion))) rows.push({ href: c.url, verb: "Open", ic: "warn", tone: "down", p: c.place, what: c.repo.split("/")[1], why: "CI failed" });
-  for (const t of d.agents?.waiting || []) rows.push({ href: t.url || link("agents"), verb: "Open", ic: "ask", tone: "call", p: "browser-agents", what: t.goal_en || t.goal, why: "Waits for you" });
-  for (const t of d.agents?.failed_24h || []) rows.push({ href: link("agents"), verb: "Open", ic: "warn", tone: "down", p: "browser-agents", what: t.goal_en || t.goal, why: "Mission failed" });
+  for (const t of d.agents?.waiting || []) rows.push({ href: t.url || link("agents"), verb: "Open", ic: "ask", tone: "call", p: "browsie", what: t.goal_en || t.goal, why: "Waits for you" });
+  for (const t of d.agents?.failed_24h || []) rows.push({ href: link("agents"), verb: "Open", ic: "warn", tone: "down", p: "browsie", what: t.goal_en || t.goal, why: "Mission failed" });
   for (const b of (d.backups?.jobs || []).filter((b) => !b.ok)) rows.push({ act: "routine:" + b.name, verb: "Details", ic: "shield", tone: "down", p: "harness", what: b.label, why: "Backup failed" });
   for (const t of d.my_day?.tickets || []) rows.push({ href: t.url, verb: "Open", ic: t.due ? "clock" : "check", tone: t.due && t.due < todayKey() ? "down" : "call", p: t.place, what: t.title_en || t.title,
     why: [t.due && (t.due < todayKey() ? `Overdue since ${shortDate(t.due + "T12:00")}` : "Due today"), t.review && "To review", `${t.repo.split("/")[1]} #${t.n}`].filter(Boolean).join(" · ") });
@@ -98,7 +98,7 @@ function now(d) {
     if (ss.length) groups.push({ ic: machineIcon(m.id), name: m.name, kind: "Agent sessions", rows: ss.map((s) => ({ act: "session:" + s.id, t: tile(placeIcon(place(s.place)), "working"), what: s.title_en, where: "on " + placeName(s.place) })) });
   }
   const missions = d.agents?.running || [];
-  if (missions.length) groups.push({ ic: "bot", name: "Browser agents", kind: "missions", rows: missions.map((t) => ({ href: t.url || link("agents"), t: tile(svg("globe", "ti"), "working"), what: t.goal_en || t.goal, where: [t.profile, ...(t.sites || [])].join(" · ") })) });
+  if (missions.length) groups.push({ ic: "bot", name: "Browsie", kind: "missions", rows: missions.map((t) => ({ href: t.url || link("agents"), t: tile(svg("globe", "ti"), "working"), what: t.goal_en || t.goal, where: [t.profile, ...(t.sites || [])].join(" · ") })) });
   const runs = d.routines.filter((r) => r.running);
   if (runs.length) groups.push({ ic: "clock", name: "Routines", kind: "scheduled jobs", rows: runs.map((r) => ({ act: "routine:" + r.name, t: tile(placeIcon(place(r.place)), "working"), what: routineName(r), where: "for " + placeName(r.place) })) });
   const row = (r) => {
@@ -117,7 +117,7 @@ function now(d) {
 /* ---------- 3. places: the ring is health ---------- */
 function health(p) {
   if (p.status === "down") return ["down", "Down"];
-  const missions = p.id === "browser-agents" ? (S.agents?.failed_24h || []).length : 0;   // the place agrees with Needs you
+  const missions = p.id === "browsie" ? (S.agents?.failed_24h || []).length : 0;   // the place agrees with Needs you
   const bad = [p.routines_failed.length ? plural(p.routines_failed.length, "routine") + " failed" : "", p.ci_failed.length ? "CI failed" : "",
     missions ? plural(missions, "mission") + " failed" : ""].filter(Boolean);
   if (bad.length) return ["warn", "Failed", bad.join(", ")];

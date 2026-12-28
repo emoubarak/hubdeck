@@ -88,7 +88,7 @@ Each table turns a source on; without it, nothing is called and the section is h
 | `overview.ci` | `repos`, `branches` | `gh api` (repos default to the tickets cache) |
 | `overview.agenda` | `url` (gets `from`, `to`), `link` | `{events: [{title, start, end, allDay, done, note, ro}]}` |
 | `overview.quota` | `url` | `{limits: [{kind: "weekly_all", percent, resets_at}]}` |
-| `overview.browser_agents` | `url` (`/api/tasks`), `link` | browser-agents |
+| `overview.browsie` | `url` (`/api/tasks`), `link` | browsie |
 | `overview.openrouter` | `key_env`, `key_file` | a management key |
 | `overview.money` | one of `command` (run in `HUBDECK_HOME`), `file`, `url`; `currency`, `source` | `{invoices: {year, issued, net_eur}, cash_in: {as_of, months: [{month, eur}]}}` |
 | `overview.backups` | `units = {unit = "Label"}`, `journal_unit`, `journal_pattern` (groups `repo`, `state`, `at`), `max_hours` | journal lines; state `ok` is good |
