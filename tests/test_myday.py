@@ -56,6 +56,17 @@ def test_calendar_deadline_of_today_not_done():
     assert myday.due_today({"allDay": False, "start": f"{TODAY}T14:00:00", "end": f"{TODAY}T15:00:00", "done": []}, TODAY)
 
 
+def test_inventory_reminder_that_renews_itself_is_not_due():
+    note = "Reminder 7 days before the deadline. Auto-renew: on.\ninventory-reminder:0123abcdef:7"
+    assert not myday.due_today(event(TODAY, "2026-12-24", title="Hetzner cloud server CX23 renews on 30 Dec 2026", note=note), TODAY)
+    assert not myday.due_today(event(TODAY, "2026-12-24", title="OpenCode Go renews on 30 Dec 2026",
+                                     note="Reminder 7 days before. Auto-renew: unknown.\ninventory-reminder:0123abcdef:7"), TODAY)
+    assert not myday.due_today(event(TODAY, "2026-12-24", title="Domain example.com is left to expire on 30 Dec 2026",
+                                     note="inventory-reminder:0123abcdef:7"), TODAY)
+    assert myday.due_today(event(TODAY, "2026-12-24", title="Domain example.com expires on 30 Dec 2026",
+                                 note="Reminder 7 days before. Auto-renew: off.\ninventory-reminder:0123abcdef:7"), TODAY)
+
+
 def test_custom_labels_and_due_word():
     r = {"full": "me/a", "issues": [issue(1, None, "wip:review"), {**issue(2, None), "body": "**Deadline :** 2026-01-01"}]}
     got = myday.tickets_and_prs(gh(r), UI, TODAY, ("wip:doing", "wip:review"), ("Deadline",))["tickets"]

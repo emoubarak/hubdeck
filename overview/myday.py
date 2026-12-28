@@ -79,4 +79,13 @@ def due_today(e, today):
         return False
     if start.isoformat() in (e.get("done") or []) or (e.get("ro") and str(e.get("title") or "").startswith("✓")):
         return False
-    return bool(e.get("ro")) or "inventory-reminder:" in (e.get("note") or "") or not AUTOMATED.search(e.get("note") or "")
+    note = e.get("note") or ""
+    if "inventory-reminder:" in note and _self_renews(e.get("title") or "", note):
+        return False  # an advance reminder for something that pays or renews itself waits for no gesture
+    return bool(e.get("ro")) or "inventory-reminder:" in note or not AUTOMATED.search(note)
+
+
+def _self_renews(title, note):
+    """an inventory reminder whose deadline renews itself (its wording: "renews on", "is left to expire on", auto-renew on)"""
+    return ("renews on" in title or "is left to expire on" in title
+            or bool(re.search(r"Auto-renew:\s*on\b", note, re.I)))
