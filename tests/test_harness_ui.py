@@ -47,4 +47,4 @@ def test_controls_preserved():
         assert need in JS
     for need in ("Show","Hide","Voir","Replier"):
         assert need in CSS
-    assert "in-hub" in CSS and "in-hub" in JS
+    assert "in-hub" in CSS and "in-hub" in (ROOT / "inhub.js").read_text()
