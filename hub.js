@@ -1,5 +1,5 @@
 import {APPS, GROUPS, START} from "./apps.js";
-import {layout, flatten, startApp, originOf, readyApp, isExternal} from "./bar.js";
+import {layout, flatten, startApp, loadWorkspace, touchOpen, closeWorkspace, recordRoute, routeUrl, originOf, readyApp, isExternal} from "./bar.js";
 
 const $ = (s) => document.querySelector(s);
 const list = $("#apps"), stage = $("#stage"), loading = $("#loading"), tip = document.createElement("div");
@@ -12,7 +12,8 @@ const store = {
 // One iframe per app, made on the first click and kept: switching never reloads an app (terminals, sessions survive).
 const frames = new Map();
 let current = null;
-const recent = []; // open apps, most recently shown first
+const boot = loadWorkspace(store, APPS, GROUPS, START, location.hash.slice(1));
+const recent = boot.open; // open apps, most recently shown first
 // Lets each app use the clipboard (terminal copy and paste), the microphone (dictation), the camera and full screen.
 const ALLOW = "clipboard-read; clipboard-write; fullscreen; microphone; camera; autoplay; display-capture; screen-wake-lock";
 
@@ -158,10 +159,10 @@ function mark() {
   const inMore = (id) => plan.more.some((g) => g.apps.some((a) => a.id === id));
   for (const el of document.querySelectorAll(".app[data-id]")) {
     const mine = tabEntry(el.dataset.id)?.apps.map((a) => a.id) || [el.dataset.id];
-    el.querySelector(".open").hidden = !mine.some((id) => frames.has(id));
+    el.querySelector(".open").hidden = !mine.some((id) => recent.includes(id));
     if (mine.includes(current)) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
   }
-  moreBtn.querySelector(".open").hidden = ![...frames.keys()].some(inMore);
+  moreBtn.querySelector(".open").hidden = !recent.some(inMore);
   if (current && inMore(current)) moreBtn.setAttribute("aria-current", "page"); else moreBtn.removeAttribute("aria-current");
   const entry = current ? entryOf(current) : null, tabbed = !!entry?.tabbed;
   tabs.hidden = !tabbed; stage.classList.toggle("tabbed", tabbed);
@@ -173,7 +174,8 @@ function mark() {
 function sendTheme(f, a) { f.contentWindow?.postMessage({hub: "theme", theme: store.get("hub.theme")}, originOf(a.url)); }
 addEventListener("message", (e) => {
   const a = readyApp(e, frames, APPS);
-  if (a) sendTheme(frames.get(a.id), a);
+  if (a) { sendTheme(frames.get(a.id), a); return; }
+  recordRoute(store, e, frames, APPS);
 });
 
 function show(id) {
@@ -187,7 +189,7 @@ function show(id) {
   let f = frames.get(a.id);
   if (!f) {
     f = document.createElement("iframe");
-    f.title = a.name; f.allow = ALLOW; f.src = a.url;
+    f.title = a.name; f.allow = ALLOW; f.src = routeUrl(a.url, store.get(`hub.route.${a.id}`));
     f.dataset.id = a.id;
     f.addEventListener("load", () => {
       f.dataset.loaded = "1";
@@ -200,7 +202,7 @@ function show(id) {
   if (a.focus) f.focus();   // an app played with the keyboard gets the keys without a click first
   current = a.id;
   if (entryOf(a.id)?.tabbed) store.set(`hub.${a.group}`, a.id);
-  recent.splice(0, recent.length, a.id, ...recent.filter((x) => x !== a.id));
+  recent.splice(0, recent.length, ...touchOpen(store, a.id, recent));
   loading.hidden = f.dataset.loaded === "1";
   $("#loadingText").textContent = `Loading ${a.name}…`;
   mark();
@@ -214,7 +216,7 @@ function close(gone) {
     const f = frames.get(id); if (!f) continue;
     f.src = "about:blank"; f.remove(); frames.delete(id);
   }
-  recent.splice(0, recent.length, ...recent.filter((x) => !gone.includes(x)));
+  recent.splice(0, recent.length, ...closeWorkspace(store, gone, recent));
   if (recent.length) { show(recent[0]); return; }
   current = null; loading.hidden = true; mark();
   document.title = "Hub";
@@ -226,7 +228,8 @@ function popout(a) { window.open(a.url, "_blank", "noopener"); }
 $("#reload").addEventListener("click", () => {
   const f = frames.get(current); if (!f) return;
   const a = byId(current);
-  f.dataset.loaded = ""; loading.hidden = false; f.src = "about:blank"; setTimeout(() => { f.src = a.url; }, 0);
+  const url = routeUrl(a.url, store.get(`hub.route.${a.id}`));
+  f.dataset.loaded = ""; loading.hidden = false; f.src = "about:blank"; setTimeout(() => { f.src = url; }, 0);
 });
 $("#popout").addEventListener("click", () => { const a = byId(current); if (a) popout(a); });
 
@@ -268,4 +271,4 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("hashchange", () => { if (location.hash.length > 1) show(location.hash.slice(1)); });
 
-show(startApp(location.hash.slice(1), APPS, GROUPS, START));
+show(boot.current);

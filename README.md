@@ -54,6 +54,8 @@ No build step: the server is Python standard library, the pages are plain JavaSc
 
 - Each app is an iframe of its own address, made on first click and kept, so switching never reloads it. Clicking the app
   already shown closes it and frees the memory. Ctrl+click, middle click or "Own window" opens it apart. Alt+1..9 switches.
+- Workspace state is remembered per browser: the last active app, open apps and each app's current route (reported by
+  `inhub.js`) are restored on refresh; an explicit `#app` hash still wins.
 - Groups: several apps behind one entry with tabs, or folded in a "More" drawer. On a phone the bar goes to the bottom.
 - Drag to reorder. The order is written to your instance's `apps.json`, and can be committed and pushed.
 - One light or dark theme, sent to every app that listens (`inhub.js` shows the receiving side).
