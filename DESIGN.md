@@ -1,5 +1,5 @@
 ---
-name: hubdeck Overview
+name: hubdeck Overview and Harness
 mode: operate
 colors:
   bg-canvas: { light: "#f5f5f6", dark: "#141414" }
@@ -31,7 +31,7 @@ radii:
 icons: "inline Lucide-style SVG, 1.6px stroke, 14/16px, currentColor"
 ---
 
-# Design System: hubdeck Overview
+# Design System: hubdeck Overview and Harness
 
 ## North Star
 A calm status sheet: neutral surfaces, flat rows separated by hairlines, one status line that tells the truth, and color only
@@ -75,3 +75,10 @@ where a real state lives. The signature moments are the drawn main machine and r
 - Zero uppercase + tracked eyebrows, zero weight 800/900, zero em-dash in UI copy, no "A · B · C" chains as design.
 - Zero card-in-card, zero colored left stripe, zero gradient sky, zero looping animation on static elements.
 - Muted and faint text stay at least 4.5:1 on canvas and surface in both themes; nothing below 12 px.
+
+## Harness page
+- Same neutral ramp, isolated in `harness/harness.css` so the Overview and hub pages keep their own tokens.
+- `sidebar` neutral selected nav row (`--sel`), no accent fill; category color lives on the small icon tile only (symbol), never as a header wash; cards are flat surfaces with hairlines and zero shadows.
+- Counts are quiet metadata; usage counts on rows are muted, no accent pill; settings and status use quiet tokens (`ok`/`okb`, `warn`/`warnb`, `idle`/`idleb`).
+- Icons are one inline SVG set with 1.6 px stroke; text stays EN/FR, all labels sentence case, no middle-dot chains or em-dashes; touch targets are 44 px and category cards fold on phones with a real button role and keyboard toggle.
+- Verified: harness.css tokens calculate to ≥ 4.5:1 for muted text on canvas/sidebar/card in both themes, zero raw colour outside tokens, zero icon glyphs, zero text below 12 px.

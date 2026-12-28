@@ -1,7 +1,7 @@
-# Product: hubdeck Overview
+# Product: hubdeck Overview and Harness
 
 ## Surface & Mode
-- Platform: web page, standalone or inside the hub iframe (`in-hub`), desktop 1440, mobile 390, touch 448.
+- Platform: web pages (Overview and Harness), standalone or inside the hub iframe (`in-hub`), desktop 1440, mobile 390, touch 448.
 - Mode: Operate (daily status page: decide what needs a gesture, see what runs, check health).
 
 ## Users & Job
@@ -27,3 +27,10 @@
 - Primary: status line, Needs you, Working now, Places and Next 7 days (native disclosure, open state kept), Machines, AI usage, Money.
 - Folded: Backups, Tickets to decide, Archived (hidden when empty).
 - Preserved from v1: every source, detail dialog field, link, idle session row, collapsed section and hub theme handshake.
+
+## Harness page
+- Job: read what the coding agents (Claude Code, pi) have installed — skills, hooks, plugins, MCP servers, agents, commands, rules, memories — search everything, and jump into a project.
+- Mental model: Global, pi (when present), All projects / one project; one row per item, a click unfolds the full description; usage counts stay quiet metadata; EN/FR toggle and search live in the sidebar.
+- Volume (demo): 3 skills, 1 hook, 1 MCP, 1 agent, 1 rule, 1 CLAUDE.md, 1 project; real instances can hold hundreds of rows, grouped into one card per category, two columns on narrow screens and three on wide screens.
+- Folded / mobile: category cards collapse to one line on phones ("Show"/"Hide" or "Voir"/"Replier"); uses counts are metadata, not badges.
+- States: skeleton while reading, error with Retry, off state when the [harness] table is missing, search empty with Clear the search, long names wrap.
