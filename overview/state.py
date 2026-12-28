@@ -650,7 +650,7 @@ def _compute():
         if auto and iid not in covered and p.get("section") == "business" and p.get("status") in ("live", "in-progress"):
             prod = [l.get("url") for l in p.get("links") or [] if l.get("kind") == "prod" and str(l.get("url", "")).startswith("https://")]
             places.append({"id": iid, "name": p.get("name") or iid, "district": auto, "inv": [iid], "url": prod[0] if prod else None,
-                           "icon": (cfg("inventory").get("icons") or {}).get(iid, "📦"),
+                           "icon": (cfg("inventory").get("icons") or {}).get(iid, "box"),
                            "repos": [x.get("id") for x in p.get("repo_list") or [] if x.get("id")]})
     with concurrent.futures.ThreadPoolExecutor(12) as pool:
         web = dict(zip([p["id"] for p in places if p.get("url")], pool.map(_http, [p["url"] for p in places if p.get("url")])))

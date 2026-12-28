@@ -99,7 +99,7 @@
    "ci_failed": [],
    "status": "warn",
    "url": "https://example.org/",
-   "icon": "🛒"
+   "icon": "store"
   },
   {
    "id": "blog",
@@ -115,7 +115,7 @@
    "ci_failed": [],
    "status": "ok",
    "url": "https://example.org/",
-   "icon": "✍️"
+   "icon": "pen"
   }
  ],
  "routines": [

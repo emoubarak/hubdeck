@@ -74,7 +74,7 @@ Each table turns a source on; without it, nothing is called and the section is h
 | Table | Keys | Expected data |
 |---|---|---|
 | `[overview]` | `fallback_place`, `districts` | |
-| `[[overview.places]]` | `id`, `name`, `district`, `url`, `icon` (emoji), `units`, `ports`, `kuma` (words of monitor names), `repos` (path fragments), `routines` (unit prefixes), `inv` (project ids) | |
+| `[[overview.places]]` | `id`, `name`, `district`, `url`, `icon` (name, see below), `units`, `ports`, `kuma` (words of monitor names), `repos` (path fragments), `routines` (unit prefixes), `inv` (project ids) | |
 | `overview.units` | `prefix` of your routine units | `systemctl --user` |
 | `overview.routines` | `url`, `link` | `{taches: [{id, nom, description, quand_texte, pause}], brouillons: [{tache, nom, statut}]}` |
 | `overview.hermes` | `jobs` (file), `place` | Hermes `cron/jobs.json` |
@@ -93,6 +93,11 @@ Each table turns a source on; without it, nothing is called and the section is h
 | `overview.money` | one of `command` (run in `HUBDECK_HOME`), `file`, `url`; `currency`, `source` | `{invoices: {year, issued, net_eur}, cash_in: {as_of, months: [{month, eur}]}}` |
 | `overview.backups` | `units = {unit = "Label"}`, `journal_unit`, `journal_pattern` (groups `repo`, `state`, `at`), `max_hours` | journal lines; state `ok` is good |
 | `overview.translate` | `keep_names`, `command` | titles go to `[engine]`, or to `command` when set (prompt and JSON list as its last arguments); the answer is `{original: english}` |
+
+A place `icon` is one of the built-in names (`server`, `laptop`, `phone`, `monitor`, `globe`, `bot`, `clock`, `shield`, `house`,
+`store`, `pen`, `building`, `folder`, `box`, `user`, `coin`, `cart`, `wrench`, `book`, `music`, `film`, `camera`, `code`, `database`,
+`mail`, `settings`, `map`, `activity`, `inbox`, `terminal`, `heart`, `star`). Without a name, the page uses `icons/<id>.png`
+from the instance or engine, else a letter tile. `[overview.inventory] icons = { project-id = "name" }` uses the same names.
 
 ## Harness page
 

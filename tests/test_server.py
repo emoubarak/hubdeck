@@ -76,6 +76,15 @@ def test_no_file_outside_the_served_folders(hub):
             assert headers["Content-Type"] == "image/svg+xml" and b"import" not in body
 
 
+def test_overview_page_exposes_the_loading_error_and_dialog_hooks(hub):
+    *_, base = hub
+    html = get(base + "/overview/")[2].decode()
+    js = get(base + "/overview/format.js")
+    assert js[0] == 200 and b"export const tone" in js[2]
+    assert 'id="retry"' in html and 'id="loading"' in html and 'aria-labelledby="detailTitle"' in html
+    assert "<select" not in html and "overview.css" in html
+
+
 def test_everything_off_reports_nothing_unread(hub):
     from overview import state
     d = state._compute()
