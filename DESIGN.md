@@ -82,3 +82,6 @@ where a real state lives. The signature moments are the drawn main machine and r
 - Counts are quiet metadata; usage counts on rows are muted, no accent pill; settings and status use quiet tokens (`ok`/`okb`, `warn`/`warnb`, `idle`/`idleb`).
 - Icons are one inline SVG set with 1.6 px stroke; text stays EN/FR, all labels sentence case, no middle-dot chains or em-dashes; touch targets are 44 px and category cards fold on phones with a real button role and keyboard toggle.
 - Verified: harness.css tokens calculate to ≥ 4.5:1 for muted text on canvas/sidebar/card in both themes, zero raw colour outside tokens, zero icon glyphs, zero text below 12 px.
+
+## Harness accents (2026-12-29)
+- Category icons keep their `--c-*` colour on a soft tinted tile (14% mix on `--zone`); counts stay quiet metadata and surfaces stay neutral without shadows.
