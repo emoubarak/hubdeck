@@ -33,7 +33,7 @@ port = 8530
 # frame_src = "'self' https:"        # default: itself, any https origin, the http origins of apps.json
 
 [hub]
-start = "overview"                   # app opened when the address names none
+start = "overview"                   # app opened when the address names none and this device has no saved last app
 
 [[groups]]
 id = "machine"
