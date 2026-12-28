@@ -43,6 +43,8 @@ def test_tokens_glyphs_motion():
 def test_controls_preserved():
     for i in ("q","nav","main","lang","refresh","read","ql","ll"):
         assert f'id="{i}"' in HTML
-    for need in ("data.json","fresh.json","hub.theme","Retry","Réessayer","Clear the search","Effacer la recherche","Show","Hide","Voir","Replier"):
+    for need in ("data.json","fresh.json","hub.theme","Retry","Réessayer","Clear the search","Effacer la recherche"):
         assert need in JS
+    for need in ("Show","Hide","Voir","Replier"):
+        assert need in CSS
     assert "in-hub" in CSS and "in-hub" in JS
