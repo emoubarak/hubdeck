@@ -138,9 +138,9 @@ node --test tests/*.mjs
 ```
 
 They cover the bar layout, the device workspace (last app, open apps, inner routes), the theme handshake, the HTTP paths,
-reordering (with a temporary repository and remote), the "all sources off" state, the demo mode and the rules that decide
-what needs you. Collectors that call other services
-(SSH, GitHub, OpenRouter, systemd) have no automated test. There are no browser tests.
+reordering (with a temporary repository and remote), the "all sources off" state, the demo mode, the open-canvas chrome
+(checklist and screenshots in [docs/open-canvas.md](docs/open-canvas.md)) and the rules that decide what needs you.
+Collectors that call other services (SSH, GitHub, OpenRouter, systemd) have no automated test. There are no browser tests.
 
 ## Design
 

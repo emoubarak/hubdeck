@@ -8,7 +8,7 @@ body{display:flex;overflow:hidden;background:var(--bg);color:var(--fg)}
 .apps,.tools,.rail .top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 #more{display:none}
 #more.has{display:flex}
-.tools{padding-top:8px;border-top:1px solid var(--line)}
+.tools{padding-top:8px}
 .app,.tool{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;
   background:transparent;color:var(--mut);font:500 13.5px/1.2 var(--font);letter-spacing:-.01em;text-align:left;cursor:pointer;
   text-decoration:none;transition:background-color .12s var(--ease),color .12s var(--ease)}
@@ -55,7 +55,7 @@ body{display:flex;overflow:hidden;background:var(--bg);color:var(--fg)}
 .drawer .app[aria-current="page"]::before{display:none}
 /* "Machine": two tabs above the stage */
 .tabs{position:absolute;left:0;right:0;top:0;height:44px;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;
-  background:var(--side);border-bottom:1px solid var(--line)}
+  background:var(--side)}
 .tabs[hidden]{display:none}
 .tab{border:0;border-radius:8px;min-height:32px;padding:0 14px;background:transparent;color:var(--mut);font:500 13px var(--font);cursor:pointer}
 .tab:hover{background:var(--bg2);color:var(--fg)}
@@ -81,7 +81,7 @@ body{display:flex;overflow:hidden;background:var(--bg);color:var(--fg)}
 @media (max-width:600px){
   body{flex-direction:column-reverse}
   .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
-    overflow:hidden;border-right:0;border-top:1px solid var(--line)}
+    overflow:hidden;border-right:0}
   .rail .top,.rail .apps{flex-direction:row;gap:4px}
   .rail .top{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .rail .apps{flex:none}
