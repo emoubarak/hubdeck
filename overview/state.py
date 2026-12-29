@@ -501,13 +501,7 @@ def _backups(units):
 def _quota():
     d = _get(cfg("quota")["url"], timeout=3) or {}
     w = next((l for l in d.get("limits", []) if l.get("kind") == "weekly_all"), None)
-    fh = d.get("five_hour") or {}
-    if not w and fh.get("percent") is None:
-        return None
-    out = {"week": w.get("percent") if w else None, "resets": w.get("resets_at") if w else None}
-    if fh.get("percent") is not None:
-        out["five_hour"] = {"percent": fh.get("percent"), "resets": fh.get("resets_at")}
-    return out
+    return {"week": w.get("percent"), "resets": w.get("resets_at")} if w else None
 
 
 def _hermes():
@@ -614,15 +608,12 @@ def ui():
 
 
 def demo_state():
-    """demo/state.json, its times counted from now: {"$ago": seconds} epoch, {"$in": seconds} ISO UTC ahead,
-    {"$day": n} a date n days ahead"""
+    """demo/state.json, its times counted from now: {"$ago": seconds} epoch, {"$day": n} a date n days ahead"""
     now = time.time()
     def fill(x):
         if isinstance(x, dict):
             if "$ago" in x:
                 return int(now - x["$ago"])
-            if "$in" in x:
-                return datetime.datetime.fromtimestamp(now + x["$in"], datetime.timezone.utc).isoformat().replace("+00:00", "Z")
             if "$day" in x:
                 return (datetime.date.today() + datetime.timedelta(days=x["$day"])).isoformat() + x.get("time", "")
             return {k: fill(v) for k, v in x.items()}

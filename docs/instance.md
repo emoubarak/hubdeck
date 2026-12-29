@@ -87,7 +87,7 @@ Each table turns a source on; without it, nothing is called and the section is h
 | `overview.tickets` | `cache` (file), `labels = {label = "Name"}` | `{tree: <same owners shape>}` |
 | `overview.ci` | `repos`, `branches` | `gh api` (repos default to the tickets cache) |
 | `overview.agenda` | `url` (gets `from`, `to`), `link` | `{events: [{title, start, end, allDay, done, note, ro}]}` |
-| `overview.quota` | `url` | `{limits: [{kind: "weekly_all", percent, resets_at}], five_hour: {percent, resets_at}}` |
+| `overview.quota` | `url` | `{limits: [{kind: "weekly_all", percent, resets_at}]}` |
 | `overview.browsie` | `url` (`/api/tasks`), `link` | browsie |
 | `overview.openrouter` | `key_env`, `key_file` | a management key |
 | `overview.money` | one of `command` (run in `HUBDECK_HOME`), `file`, `url`; `currency`, `source` | `{invoices: {year, issued, net_eur}, cash_in: {as_of, months: [{month, eur}]}}` |
