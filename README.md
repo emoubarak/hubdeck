@@ -31,7 +31,7 @@ Python 3.11 or later, no dependencies. Linux for Overview (it reads `/proc` and 
 no Linux call.
 
 ```sh
-git clone https://github.com/emoubarak/hubdeck && cd hubdeck
+git clone https://github.com/mahdidaemon/hubdeck && cd hubdeck
 mkdir -p ~/.local/bin
 ln -s "$PWD/hubdeck" ~/.local/bin/hubdeck
 hubdeck serve --demo              # synthetic data, nothing on your machine is read
@@ -109,13 +109,13 @@ command = ["my-agent", "-p"]
 - Owns the side bar that frames your apps, the Overview page and the Harness page.
 - Does not proxy the framed apps, provide a login, or start, stop or fix anything on Overview.
 - Writes the app order to `apps.json` (with an optional commit and push), and caches translations and Harness summaries in its data folder.
-- Works with the sources you turn on, including [browsie](https://github.com/emoubarak/browsie) tasks, a routines page and Uptime Kuma. A source that is off is hidden and never called.
+- Works with the sources you turn on, including [browsie](https://github.com/mahdidaemon/browsie) tasks, a routines page and Uptime Kuma. A source that is off is hidden and never called.
 
 ## Works with
 
 Each one is optional; without it, its section is hidden and it is never called.
 
-- [browsie](https://github.com/emoubarak/browsie) if present: its tasks on Overview.
+- [browsie](https://github.com/mahdidaemon/browsie) if present: its tasks on Overview.
 - A routines page, a calendar, a ticket feed, Uptime Kuma, a project inventory, a web terminal: through the URLs and files of [docs/instance.md](docs/instance.md).
 - Claude Code, pi and Antigravity if present: the sessions on Overview and the Harness page read their local files. These readers are the only harness-specific code (`harness/`, `overview/sessions_scan.py`).
 
