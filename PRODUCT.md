@@ -14,7 +14,7 @@
 ## Mental Model (<= 4 objects)
 1. Needs you: blocked sessions, failed routines or places, due tickets and failing CI, one click to details or the source.
 2. Working now: live agent sessions, Browsie missions and running routines; idle sessions folded in one line.
-3. Health and plan: places by district (folded), next 7 days, machines, AI usage and money.
+3. Health and plan: places by district (folded), next 7 days, machines, AI usage and EMM.
 4. History: backups, tickets to decide and archived projects, folded at the bottom.
 
 ## Real Volume & Constraints (measured 2026-12-28 on a live instance)
@@ -24,7 +24,7 @@
 - Zero build step: plain ES module, Python stdlib server; every source is optional, off means hidden and never called.
 
 ## Primary View vs Folded
-- Primary: status line, Needs you, Working now, Places and Next 7 days (native disclosure, open state kept), Machines, AI usage, Money.
+- Primary: status line, Needs you, Working now, Places and Next 7 days (native disclosure, open state kept), Machines, AI usage, EMM.
 - Folded: Backups, Tickets to decide, Archived (hidden when empty).
 - Preserved from v1: every source, detail dialog field, link, idle session row, collapsed section and hub theme handshake.
 
