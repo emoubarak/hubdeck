@@ -398,12 +398,14 @@ function backups(d) {
     ...(b.jobs || []).map((j) => ({ label: j.label || j.name || "", h: j.last ? Math.max(0, (now - j.last) / 3600) : 99, ok: j.ok })),
   ];
   const bad = items.filter((x) => !x.ok || x.h > maxH).length;
+  const state = (x) => !x.ok ? "bad" : x.h > maxH ? "warn" : "ok";
+  const STATE = { ok: { label: "OK", icon: "check" }, warn: { label: "Stale", icon: "clock" }, bad: { label: "Failed", icon: "warn" } };
   const row = (x) => {
-    const w = Math.min(1, Math.max(0, x.h) / maxH), t = !x.ok || x.h > maxH ? "bad" : w > 0.8 ? "warn" : "";
-    return `<div class="fr"><span class="frname" title="${esc(x.label)}">${esc(x.label)}</span><svg class="meter" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8" rx="4"/><rect class="fill ${t}" width="${Math.max(3, w * 100).toFixed(1)}" height="8" rx="4"/></svg><b class="frval">${x.ok ? Math.round(x.h) + " h ago" : "failed"}</b></div>`;
+    const st = state(x), m = STATE[st];
+    return `<li class="bk ${st}"><span class="bktile ${st}" aria-hidden="true">${svg(m.icon)}</span><span class="bkbody"><span class="bkname" title="${esc(x.label)}">${esc(x.label)}</span><span class="bkmeta"><span class="bkstate ${st}">${m.label}</span><span class="bkage">${Math.round(x.h)} h ago</span></span></span></li>`;
   };
   fold(el, `<summary><span class="fic ${bad ? "bad" : "ok"}">${svg(bad ? "warn" : "shield")}</span><span class="ftitle">Backups</span><span class="fmeta">${bad ? plural(bad, "problem") : "OK"}</span><span class="fchev">${svg("chevdown")}</span></summary>
-    <div class="foldbody"><p class="backup-note">Age. Full bar = ${esc(maxH)} h</p><div class="frs">${items.map(row).join("")}</div></div>`);
+    <div class="foldbody"><ul class="backuplist">${items.map(row).join("")}</ul></div>`);
 }
 function tickets(d) {
   const show = has("tickets");
