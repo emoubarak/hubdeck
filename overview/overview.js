@@ -3,7 +3,7 @@
    2. What is running now?     -> Working now, per machine, Browsie missions and running routines; idle sessions folded
    3. Is everything healthy?   -> Places, collapsed tiles by district (status border or label, not color alone)
    4. What is coming?          -> Next 7 days
-   5. Do the resources hold?   -> Machines, AI usage, Money
+   5. Do the resources hold?   -> Machines, AI usage, EMM
    Folded at the bottom: backups, tickets to decide, archived projects.
    Live data: state.json, polled every 10 s while the page is visible. A source that is off stays hidden. */
 
@@ -295,7 +295,7 @@ function week(d) {
   fold(el, `<summary><span class="fic">${svg("clock")}</span><span class="ftitle">Next 7 days</span><span class="fmeta">${plural(n, "event")}</span><span class="fchev">${svg("chevdown")}</span></summary><div class="foldbody"><div class="week">${cols}</div></div>`);
 }
 
-/* ---------- 5. machines, AI usage, money ---------- */
+/* ---------- 5. machines, AI usage, EMM ---------- */
 const fan = (x, y) => `<g transform="translate(${x} ${y})"><circle class="a-hole" r="25"/><g class="a-fan">${cells(7, (i) => `<path transform="rotate(${i * 360 / 7})" d="M0-5C8-9 9-17 3-22C-3-21-5-12 0-5z"/>`)}</g><circle class="a-hub" r="5"/></g>`;
 const lit = (i, on, t) => `cell${i < on ? " on" + (t ? " " + t : "") : ""}`;
 const cpuOf = (m) => m.cpu ?? (m.load != null && m.cores ? Math.min(100, pct(m.load, m.cores)) : null);
@@ -360,25 +360,50 @@ function money(d) {
   const m = d.money;
   if (!m) {
     const loading = (S.loading || []).includes("money");
-    put(el, `<h2>Money</h2><p class="empty${loading ? "" : " warn"}">${loading ? "Reading money…" : `${svg("warn")}<span>Could not read the money source</span>`}</p>`);
+    put(el, `<h2>EMM</h2><p class="empty${loading ? "" : " warn"}">${loading ? "Reading EMM…" : `${svg("warn")}<span>Could not read the EMM source</span>`}</p>`);
     return;
   }
   currency = esc(m.currency || "$");
-  const cash = m.cash_in?.months || [], top = Math.max(1, ...cash.map((c) => Number(c.eur) || 0));
-  const asOf = m.cash_in?.as_of || "";
+  const cashIn = m.cash_in?.months || [], cashOut = m.cash_out?.months || [];
+  const hasIn = cashIn.length > 0, hasOut = cashOut.length > 0;
+  const byMonth = new Map();
+  const add = (list, key) => {
+    for (const c of list) {
+      if (!c?.month) continue;
+      const row = byMonth.get(c.month) || { month: c.month, in: 0, out: 0 };
+      row[key] = Number(c.eur) || 0;
+      byMonth.set(c.month, row);
+    }
+  };
+  add(cashIn, "in");
+  add(cashOut, "out");
+  const cash = [...byMonth.values()].sort((a, b) => a.month.localeCompare(b.month));
+  const top = Math.max(1, ...cash.flatMap((c) => [hasIn ? c.in : 0, hasOut ? c.out : 0]));
+  const asOf = m.cash_in?.as_of || m.cash_out?.as_of || "";
   const partial = (c) => asOf.slice(0, 7) === c.month;
-  const last = cash[cash.length - 1], prev = cash[cash.length - 2];
-  const chart = cash.length ? `<div class="mcap"><span>Money in per month</span><span>${m.source ? esc(m.source) + ", " : ""}${asOf ? "as of " + esc(shortDate(asOf)) : ""}</span></div>
-    <div class="mchartwrap"><div class="mchart" role="list" aria-label="Money in per month">${cash.map((c) => {
-      const h = Math.max(4, (Number(c.eur) || 0) / top * 104), now = c === last, val = cashText(c.eur);
-      return `<div class="mcol" role="listitem"><span class="mval">${val}</span><svg class="mbar" viewBox="0 0 60 120" preserveAspectRatio="none" aria-hidden="true"><rect class="${now ? "now" : ""}" x="18" y="${(120 - h).toFixed(1)}" width="24" height="${h.toFixed(1)}" rx="5"><title>${esc(month(c.month))}: ${val}${partial(c) ? " so far" : ""}</title></rect></svg><span class="mlbl">${esc(month(c.month))}</span></div>`;
+  const income = cashIn.filter((c) => c?.month).sort((a, b) => a.month.localeCompare(b.month));
+  const last = income[income.length - 1], prev = income[income.length - 2];
+  const bar = (kind, value, now, label) => `<span class="mbar ${kind}${now ? " now" : ""}" data-series="${kind}" style="height:${Math.max(4, value / top * 104).toFixed(1)}px" title="${esc(label)}"></span>`;
+  const legend = `<div class="mlegend" aria-label="Chart legend">${hasIn ? `<span><i class="mkey in" aria-hidden="true"></i>Income</span>` : ""}${hasOut ? `<span><i class="mkey out" aria-hidden="true"></i>Expenses</span>` : ""}</div>`;
+  const chart = cash.length ? `<div class="mcap"><span>${hasOut ? "Income and expenses per month" : "Income per month"}</span><span>${m.source ? esc(m.source) + ", " : ""}${asOf ? "as of " + esc(shortDate(asOf)) : ""}</span></div>${legend}
+    <div class="mchartwrap"><div class="mchart" role="list" aria-label="${hasOut ? "EMM income and expenses per month" : "EMM income per month"}">${cash.map((c, i) => {
+      const now = i === cash.length - 1, mon = month(c.month), soFar = partial(c) ? " so far" : "";
+      const parts = [];
+      if (hasIn) parts.push(`<span class="mval"><i class="mkey in" aria-hidden="true"></i>${cashText(c.in)}</span>`);
+      if (hasOut) parts.push(`<span class="mval"><i class="mkey out" aria-hidden="true"></i>${cashText(c.out)}</span>`);
+      const bars = [
+        hasIn ? bar("in", c.in, now, `${mon} income: ${cashText(c.in)}${soFar}`) : "",
+        hasOut ? bar("out", c.out, now, `${mon} expenses: ${cashText(c.out)}${soFar}`) : "",
+      ].join("");
+      const say = [hasIn ? `income ${cashText(c.in)}` : "", hasOut ? `expenses ${cashText(c.out)}` : ""].filter(Boolean).join(", ");
+      return `<div class="mcol" role="listitem" data-month="${esc(c.month)}" aria-label="${esc(mon)}: ${esc(say)}${esc(soFar)}"><div class="mvals">${parts.join("")}</div><div class="mbars" aria-hidden="true">${bars}</div><span class="mlbl">${esc(mon)}</span></div>`;
     }).join("")}</div></div>` : "";
   const stat = (k, big, small) => `<div class="mstat"><span class="k">${esc(k)}</span><b>${big}</b>${small ? `<span class="s">${small}</span>` : ""}</div>`;
   const stats = [
     last ? stat(partial(last) ? "This month, so far" : month(last.month, "long"), cashText(Number(last.eur) || 0), prev ? `${esc(month(prev.month))}: ${cashText(Number(prev.eur) || 0)}` : "") : "",
     m.invoices ? stat(`Invoiced in ${m.invoices.year}`, cashText(Number(m.invoices.net_eur) || 0), plural(m.invoices.issued || 0, "invoice")) : "",
   ].filter(Boolean).join("");
-  put(el, `<h2>Money</h2>${chart}${stats ? `<div class="mstats">${stats}</div>` : ""}${!chart && !stats ? `<p class="empty">No money summary yet</p>` : ""}`);
+  put(el, `<h2>EMM</h2>${chart}${stats ? `<div class="mstats">${stats}</div>` : ""}${!chart && !stats ? `<p class="empty">No EMM summary yet</p>` : ""}`);
 }
 
 /* ---------- folded: backups, tickets, archived ---------- */

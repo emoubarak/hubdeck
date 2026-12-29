@@ -90,7 +90,7 @@ Each table turns a source on; without it, nothing is called and the section is h
 | `overview.quota` | `url` | `{limits: [{kind: "weekly_all", percent, resets_at}]}` |
 | `overview.browsie` | `url` (`/api/tasks`), `link` | browsie |
 | `overview.openrouter` | `key_env`, `key_file` | a management key |
-| `overview.money` | one of `command` (run in `HUBDECK_HOME`), `file`, `url`; `currency`, `source` | `{invoices: {year, issued, net_eur}, cash_in: {as_of, months: [{month, eur}]}}` |
+| `overview.money` | one of `command` (run in `HUBDECK_HOME`), `file`, `url`; `currency`, `source` | `{invoices: {year, issued, net_eur}, cash_in: {as_of, months: [{month, eur}]}, cash_out: {as_of, months: [{month, eur}]}}`; `cash_out` holds the expenses and is optional (when absent, the EMM chart shows income alone) |
 | `overview.backups` | `units = {unit = "Label"}`, `journal_unit`, `journal_pattern` (groups `repo`, `state`, `at`), `max_hours` | journal lines; state `ok` is good |
 | `overview.translate` | `keep_names`, `command` | titles go to `[engine]`, or to `command` when set (prompt and JSON list as its last arguments); the answer is `{original: english}` |
 

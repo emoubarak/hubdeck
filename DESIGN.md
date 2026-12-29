@@ -48,7 +48,7 @@ where a real state lives. The signature moments are the drawn main machine and r
 - `accent`: links, focus ring, today marker, active nav in the hub. Never a wash on cards or rows.
 - `ok` / `warn` / `danger`: real state only (running, healthy meter under threshold, failed, overdue, unwatched is neutral dashed).
   Usage meters stay neutral under 75 %, turn `warn` above 75 % and `danger` above 90 %.
-- `money chart`: neutral bars, current month the darker neutral step; revenue is not an "ok" state.
+- `EMM chart`: neutral bars, income solid and expenses hatched, current month the darker neutral step; revenue is not an "ok" state.
 - `mono`: session ids, commands, routine names and code only; never on labels.
 
 ## Controls & Components

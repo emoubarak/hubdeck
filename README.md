@@ -60,7 +60,7 @@ No build step: the server is Python standard library, the pages are plain JavaSc
 - Drag to reorder. The order is written to your instance's `apps.json`, and can be committed and pushed.
 - One light or dark theme, sent to every app that listens (`inhub.js` shows the receiving side).
 - Overview: places up or down, failed routines, agent sessions waiting for an answer, tickets due, calendar, machines with online/offline
-  state, AI spend, money, backups. Working now shows each running session, mission or routine with its place or app icon and a
+  state, AI spend, EMM, backups. Working now shows each running session, mission or routine with its place or app icon and a
   Running badge, and keeps idle sessions folded. Backups show each job with a status icon, an OK/Stale/Failed label and its age.
   Every source is off until configured. It does not say "All calm" while the issues, routines, CI,
   calendar, browsie or Uptime Kuma source is unread; a failure of another source only leaves its section empty.
@@ -128,7 +128,7 @@ Links checked 2026-12-24.
 - Machines and units: local `/proc`, `systemctl --user`, `nvidia-smi`, `sensors`, `tailscale status`; other machines over `ssh`.
 - CI: official GitHub API through [`gh`](https://cli.github.com/manual/).
 - AI spend: official [OpenRouter key API](https://openrouter.ai/docs/features/provisioning-api-keys), with a management key; each key row shows the matching project logo from Places, or a generic icon.
-- Issues, calendar, routines, quota, money and browser tasks: the URLs, files or commands you set, in the shapes of [docs/instance.md](docs/instance.md).
+- Issues, calendar, routines, quota, EMM and browser tasks: the URLs, files or commands you set, in the shapes of [docs/instance.md](docs/instance.md).
 - Agent sessions and Harness: local Claude Code, pi and Antigravity files.
 - Translation and summaries, if set: your model (`[engine]`) receives the text to translate or describe.
 
