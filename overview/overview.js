@@ -320,6 +320,12 @@ function machines(d) {
   const solo = !main || !others.length ? " solo" : "";
   put($("#machines"), `<h2>Machines</h2><div class="mgrid${solo}">${main ? bigMachine(main) : ""}${others.length ? `<ul class="others">${small}</ul>` : ""}</div>`);
 }
+/* Key rows reuse the Places project icon; a key with no matching place gets a generic box. */
+const KEY_ICON = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg>';
+const keyLogo = (name) => {
+  const p = (S.places || []).find((x) => x && (x.id === name || x.name === name));
+  return p ? placeIcon(p) : KEY_ICON;
+};
 function ai(d) {
   const or = d.openrouter;
   const show = has("openrouter");
@@ -336,7 +342,7 @@ function ai(d) {
     const p = limit ? Math.min(100, (Number(k.month) || 0) / limit * 100) : null;
     const t = p == null ? "" : tone(p);
     const meter = `<svg class="meter" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8" rx="4"/>${p == null ? "" : `<rect class="fill ${t}" width="${Math.max(2, p).toFixed(1)}" height="8" rx="4"/>`}</svg>`;
-    return `<div class="fr"><span class="frname" title="${esc(k.name)}">${esc(k.name)}</span>${meter}<b class="frval">$${Number(k.month || 0).toFixed(2)}${limit ? ` <small>/ ${esc(k.limit)}</small>` : ""}</b></div>`;
+    return `<div class="fr"><span class="frname" title="${esc(k.name)}"><span class="frlogo" aria-hidden="true">${keyLogo(k.name)}</span>${esc(k.name)}</span>${meter}<b class="frval">$${Number(k.month || 0).toFixed(2)}${limit ? ` <small>/ ${esc(k.limit)}</small>` : ""}</b></div>`;
   };
   const keys = or.keys || [];
   const orHtml = `<div class="orblock"><h3>OpenRouter <b>$${Number(or.month || 0).toFixed(2)}</b> <span>this month</span></h3>${keys.length ? `<div class="frs">${keys.map(bar).join("")}</div>` : ""}</div>`;
