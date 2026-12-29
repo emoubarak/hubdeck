@@ -361,7 +361,7 @@ em.bad { color: var(--danger); }
 .mstate.offline .ic { color: var(--faint); }
 
 /* AI usage and money */
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: start; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: stretch; }
 .aiw { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .orblock { min-width: 0; }
 .orblock h3 { font-size: 12.5px; line-height: 1.3; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
