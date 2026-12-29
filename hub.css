@@ -89,7 +89,7 @@ body{display:flex;overflow:hidden;background:var(--bg);color:var(--fg)}
   #more.has{flex:none;min-width:44px}
   .rail .tools{display:none}
   .rail .lbl,.rail .tool span,#wide,.hubtip{display:none}
-  .rail .app{min-width:44px;min-height:44px;width:auto;justify-content:center;padding:6px}
+  .rail .app,.rail:not(.wide) .app{min-width:44px;min-height:44px;width:auto;justify-content:center;padding:6px}
   .rail .app .ico{width:20px;height:20px;margin:0}
   .rail .app .open{position:absolute;right:5px;top:5px}
   .rail .app .ext{right:4px;top:4px}
