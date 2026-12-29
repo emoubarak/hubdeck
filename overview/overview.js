@@ -81,10 +81,18 @@ const machineName = (id) => (S.machines || []).find((m) => m.id === id)?.name ||
 const place = (id) => (S.places || []).find((p) => p.id === id);
 const placeName = (id) => place(id)?.name || id;
 const routineName = (r) => r.title || r.name || "Routine";
+const placeInitial = (p) => (String((p && (p.name || p.id)) || "?").trim()[0] || "?").toUpperCase();
+const letterTile = (p) => {
+  const ch = placeInitial(p).replace(/[<>&"']/g, "");
+  return "data:image/svg+xml," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#6e6e73"/>'
+    + `<text x="48" y="64" font-family="system-ui,sans-serif" font-size="46" fill="#fff" text-anchor="middle">${ch}</text></svg>`,
+  ).replace(/'/g, "%27");
+};
 const placeIcon = (p) => {
   if (p && typeof p.icon === "string" && I[p.icon]) return svg(p.icon);
-  if (p && p.id) return `<img src="../icons/${esc(p.id)}.png" alt="">`;
-  return svg("house");
+  if (p && p.id) return `<img src="../icons/${esc(p.id)}.png" alt="" onerror="this.onerror=null;this.src='${letterTile(p)}'">`;
+  return p && (p.name || p.id) ? `<img src="${letterTile(p)}" alt="">` : svg("house");
 };
 const tile = (inner, st = "", size = "") => `<span class="tile ${st} ${size}" aria-hidden="true">${inner}</span>`;
 const dot = (st = "") => `<span class="dot ${st}" aria-hidden="true"></span>`;
