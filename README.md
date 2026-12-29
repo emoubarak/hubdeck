@@ -125,7 +125,7 @@ Links checked 2026-12-24.
 
 - Machines and units: local `/proc`, `systemctl --user`, `nvidia-smi`, `sensors`, `tailscale status`; other machines over `ssh`.
 - CI: official GitHub API through [`gh`](https://cli.github.com/manual/).
-- AI spend: official [OpenRouter key API](https://openrouter.ai/docs/features/provisioning-api-keys), with a management key.
+- AI spend: official [OpenRouter key API](https://openrouter.ai/docs/features/provisioning-api-keys), with a management key; each key row shows the matching project logo from Places, or a generic icon.
 - Issues, calendar, routines, quota, money and browser tasks: the URLs, files or commands you set, in the shapes of [docs/instance.md](docs/instance.md).
 - Agent sessions and Harness: local Claude Code, pi and Antigravity files.
 - Translation and summaries, if set: your model (`[engine]`) receives the text to translate or describe.

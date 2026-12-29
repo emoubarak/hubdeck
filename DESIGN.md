@@ -55,7 +55,7 @@ where a real state lives. The signature moments are the drawn main machine and r
 - Panels: one surface, 1 px hairline, radius 14; rows are full-width buttons or links inside the panel, min-height 48-56 px, no nested cards.
 - Buttons: neutral control 32 px (44 touch), radius 8. Dialog close is a 44 px icon button with an SVG X.
 - Folds: native `<details>` with a chevron and neutral count/meta; accordion state survives polls.
-- Icons: one inline SVG set, stroke 1.6, sizes 14/16/22; place icon accepts a built-in name, else falls back to `icons/<id>.png` or a letter tile.
+- Icons: one inline SVG set, stroke 1.6, sizes 14/16/22; place icon accepts a built-in name, else falls back to `icons/<id>.png` or a letter tile. OpenRouter key rows reuse the matching place icon (id or name) or a generic box icon.
 - No `<select>`, no file input, no dates on this page.
 
 ## States
