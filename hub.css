@@ -1,98 +1,100 @@
-/* Hub layout. Colours, font and tokens come from ui.css (shared look of the harness tools). */
+/* Hub layout — Monochrome Precision v2 (compact 56px monochrome rail by default, toggleable to 208px). */
 html,body{height:100%}
-body{display:flex;overflow:hidden}
-.rail{--w:68px;flex:none;width:var(--w);display:flex;flex-direction:column;justify-content:space-between;gap:8px;
-  padding:10px 8px;background:var(--side);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  box-shadow:inset -.5px 0 0 var(--line2);overflow-y:auto;overflow-x:hidden;transition:width .25s var(--ease);scrollbar-width:none}
-.wide .rail{--w:208px}
+body{display:flex;overflow:hidden;background:var(--bg);color:var(--fg)}
+.rail{--w:56px;flex:none;width:var(--w);display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  padding:10px 7px;background:var(--side);border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none}
+.wide .rail{--w:208px;padding:10px 8px}
 .apps,.tools,.rail .top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 #more{display:none}
 #more.has{display:flex}
-.app .ico{flex:none;width:36px;height:36px;border-radius:9px;background:var(--bg2);fill:var(--mut);stroke:none;box-shadow:0 0 0 .5px var(--line2)}
-.tools{padding-top:8px;box-shadow:inset 0 .5px 0 var(--line2)}
-.app,.tool{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:12px;
-  background:transparent;color:var(--fg);font:500 14px/1.2 var(--font);letter-spacing:-.01em;text-align:left;cursor:pointer;
-  text-decoration:none;transition:background .15s var(--ease),transform .12s var(--ease)}
-.app:hover,.tool:hover{background:var(--bg2);text-decoration:none}
-.app:active,.tool:active{transform:scale(.96)}
-.app:focus-visible,.tool:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.app img{flex:none;width:36px;height:36px;border-radius:9px;box-shadow:0 1px 2px rgba(0,0,0,.18),0 0 0 .5px var(--line2)}
-.app[aria-current="page"]{background:var(--accsoft)}
-.app[aria-current="page"]::before{content:"";position:absolute;left:-8px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
-.app[aria-current="page"] .lbl{color:var(--acc);font-weight:600}
-.app .open{position:absolute;right:7px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--side)}
-.wide .app .open,.drawer .app .open{position:static;margin-left:auto;box-shadow:none}
-.app .open[hidden]{display:none}
-.app .ext{position:absolute;right:7px;top:5px;font-size:11px;line-height:1;color:var(--mut)}
-.wide .app .ext,.drawer .app .ext{position:static;margin-left:auto}
-.tool{min-height:40px;color:var(--mut)}
-.tool svg{flex:none;width:20px;height:20px;margin:0 8px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tools{padding-top:8px;border-top:1px solid var(--line)}
+.app,.tool{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;
+  background:transparent;color:var(--mut);font:500 13.5px/1.2 var(--font);letter-spacing:-.01em;text-align:left;cursor:pointer;
+  text-decoration:none;transition:background-color .12s var(--ease),color .12s var(--ease)}
+.rail:not(.wide) .app,.rail:not(.wide) .tool{justify-content:flex-start}
+.app:hover,.tool:hover{background:var(--bg2);color:var(--fg);text-decoration:none}
+.app:focus-visible,.tool:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.app .ico,.tool svg{flex:none;width:18px;height:18px;margin:0 2px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.app .ico.dots{fill:currentColor;stroke:none}
 .tool svg .fill{fill:currentColor;stroke:none}
-.lbl,.tool span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s var(--ease)}
+.app[aria-current="page"]{background:var(--sel);color:var(--fg)}
+.app[aria-current="page"]::before{content:"";position:absolute;left:-7px;top:9px;bottom:9px;width:2px;border-radius:0 2px 2px 0;background:var(--fg)}
+.wide .app[aria-current="page"]::before{left:-8px}
+.app[aria-current="page"] .lbl{color:var(--fg);font-weight:500}
+.app .open{position:absolute;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--ok)}
+.wide .app .open,.drawer .app .open{position:static;margin-left:auto}
+.app .open[hidden]{display:none}
+.app .ext{position:absolute;right:5px;top:5px;display:inline-flex;color:var(--faint)}
+.app .ext svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wide .app .ext,.drawer .app .ext{position:static;margin-left:auto}
+.wide .app .ext svg,.drawer .app .ext svg{width:13px;height:13px}
+.tool{min-height:38px}
+.lbl,.tool span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s var(--ease)}
 .wide .lbl,.wide .tool span,.drawer .lbl,.drawer .tool span{opacity:1}
 .rail:not(:hover) .lbl{pointer-events:none}
 /* name bubble when names are hidden */
-.hubtip{position:fixed;z-index:10;left:76px;padding:5px 10px;border-radius:8px;background:var(--card);color:var(--fg);font:500 13px var(--font);
-  box-shadow:var(--shadow2);pointer-events:none;white-space:nowrap;opacity:0;transform:translateX(-4px);transition:opacity .12s,transform .12s var(--ease)}
+.hubtip{position:fixed;z-index:10;left:64px;padding:5px 10px;border-radius:7px;background:var(--card);color:var(--fg);
+  border:1px solid var(--line2);font:500 12.5px var(--font);pointer-events:none;white-space:nowrap;
+  opacity:0;transform:translateX(-4px);transition:opacity .1s,transform .1s var(--ease)}
 .hubtip.on{opacity:1;transform:none}
 .wide .hubtip{display:none}
 /* reordering by drag */
 .apps li.dragging{opacity:.35}
-.apps li.dragging .app{transform:scale(.94)}
-.hubtoast{position:fixed;z-index:11;left:50%;bottom:20px;padding:8px 14px;border-radius:10px;background:var(--card);color:var(--fg);
-  font:500 13px var(--font);box-shadow:var(--shadow2);pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .15s,transform .15s var(--ease)}
+.hubtoast{position:fixed;z-index:11;left:50%;bottom:20px;padding:8px 14px;border-radius:8px;background:var(--card);color:var(--fg);
+  border:1px solid var(--line2);font:500 13px var(--font);pointer-events:none;opacity:0;transform:translate(-50%,6px);transition:opacity .15s,transform .15s var(--ease)}
 .hubtoast.on{opacity:1;transform:translate(-50%,0)}
-.hubtoast.bad{color:var(--bad,#ff3b30)}
+.hubtoast.bad{color:var(--bad)}
 /* "More": the other apps, by group */
-.drawer{margin:auto auto 10px 76px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;padding:8px;border:0;border-radius:16px;
-  background:var(--card);color:var(--fg);box-shadow:var(--shadow2)}
+.drawer{margin:auto auto 10px 64px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 20px);overflow:auto;padding:8px;
+  border:1px solid var(--line2);border-radius:14px;background:var(--card);color:var(--fg);box-shadow:var(--shadow2)}
 .wide .drawer{margin-left:216px}
-.drawer::backdrop{background:rgba(0,0,0,.2)}
-.drawer h2{font:600 12px/1 var(--font);color:var(--mut);margin:0;padding:10px 8px 4px}
-.drawer .app{min-height:42px;padding-block:4px}
-.drawer .app img{width:30px;height:30px;border-radius:8px}
+.drawer::backdrop{background:var(--backdrop)}
+.drawer h2{font:500 12px/1 var(--font);color:var(--faint);margin:0;padding:10px 10px 4px}
+.drawer .app{min-height:40px;padding-block:4px}
 .drawer .app[aria-current="page"]::before{display:none}
 /* "Machine": two tabs above the stage */
-.tabs{position:absolute;left:0;right:0;top:0;height:46px;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--side);box-shadow:inset 0 -.5px 0 var(--line2)}
+.tabs{position:absolute;left:0;right:0;top:0;height:44px;z-index:3;display:flex;align-items:center;justify-content:center;gap:4px;
+  background:var(--side);border-bottom:1px solid var(--line)}
 .tabs[hidden]{display:none}
-.tab{border:0;border-radius:9px;min-height:34px;padding:0 16px;background:transparent;color:var(--mut);font:600 13px var(--font);cursor:pointer}
-.tab:hover{background:var(--bg2)}
-.tab[aria-current="page"]{background:var(--card);color:var(--fg);box-shadow:var(--shadow)}
-.stage.tabbed iframe{top:46px;height:calc(100% - 46px)}
-.stage.tabbed .loading{top:46px}
+.tab{border:0;border-radius:8px;min-height:32px;padding:0 14px;background:transparent;color:var(--mut);font:500 13px var(--font);cursor:pointer}
+.tab:hover{background:var(--bg2);color:var(--fg)}
+.tab[aria-current="page"]{background:var(--sel);color:var(--fg)}
+.stage.tabbed iframe{top:44px;height:calc(100% - 44px)}
+.stage.tabbed .loading{top:44px}
 .stage{position:relative;flex:1;min-width:0;background:var(--bg)}
 .stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
 .stage iframe[hidden]{display:none}
-.loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-size:14px;background:var(--bg)}
+.loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-size:13.5px;background:var(--bg)}
 .loading[hidden]{display:none}
-.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--acc);animation:spin .8s linear infinite}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--fg);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:2s!important}}
-/* short screens: tighter bar so Reload, Own window, Theme stay in view without scrolling */
+/* short screens: tighter bar so tools stay in view without scrolling */
 @media (min-width:601px) and (max-height:1000px){
   .rail{padding-block:6px;gap:4px}
-  .app{min-height:38px;padding-block:4px}
-  .app img,.app .ico{width:30px;height:30px;border-radius:8px}
-  .tool{min-height:34px}
+  .app{min-height:34px;padding-block:4px}
+  .tool{min-height:32px}
   .tools{padding-top:4px}
 }
 /* phone: the bar goes to the bottom, apps only, scrolling sideways when there are many */
 @media (max-width:600px){
   body{flex-direction:column-reverse}
-  .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));overflow:hidden;box-shadow:inset 0 .5px 0 var(--line2)}
+  .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    overflow:hidden;border-right:0;border-top:1px solid var(--line)}
   .rail .top,.rail .apps{flex-direction:row;gap:4px}
   .rail .top{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .rail .apps{flex:none}
   .rail .apps li{flex:none;display:flex;justify-content:center}
-  #more.has{flex:none;min-width:46px}
+  #more.has{flex:none;min-width:44px}
   .rail .tools{display:none}
   .rail .lbl,.rail .tool span,#wide,.hubtip{display:none}
-  .rail .app{min-width:46px;min-height:46px;width:auto;justify-content:center;padding:6px}
-  .rail .app img,.rail .app .ico{width:34px;height:34px}
-  .rail .app .open{position:absolute;right:3px;top:3px;box-shadow:0 0 0 2px var(--side)}
-  .rail .app .ext{right:3px;top:3px}
-  .app[aria-current="page"]::before{left:25%;right:25%;top:auto;bottom:0;width:auto;height:3px;border-radius:3px 3px 0 0}
-  .drawer,.wide .drawer{margin:auto auto 0;width:100%;max-width:100%;max-height:85dvh;border-radius:16px 16px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .rail .app{min-width:44px;min-height:44px;width:auto;justify-content:center;padding:6px}
+  .rail .app .ico{width:20px;height:20px;margin:0}
+  .rail .app .open{position:absolute;right:5px;top:5px}
+  .rail .app .ext{right:4px;top:4px}
+  .app[aria-current="page"]::before{left:25%;right:25%;top:auto;bottom:0;width:auto;height:2px;border-radius:2px 2px 0 0}
+  .drawer,.wide .drawer{margin:auto auto 0;width:100%;max-width:100%;max-height:85dvh;border-radius:14px 14px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   #drawerTools .tools{margin-top:8px}
   #drawerTools .tool{min-height:44px}
 }

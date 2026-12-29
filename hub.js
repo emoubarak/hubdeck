@@ -24,15 +24,46 @@ const entryOf = (id) => plan.bar.find((e) => e.apps.some((a) => a.id === id));
 const preferred = (e) => e.apps.find((a) => a.id === store.get(`hub.${e.id}`) && !isExternal(a)) || e.apps.find((a) => !isExternal(a)) || e.apps[0];
 const tabEntry = (id) => plan.bar.find((e) => e.tabbed && e.id === id);
 
+// Monochrome Lucide-style line icons (1.6px stroke) for rail entries; keeps the chrome calm and uniform.
+const APP_ICONS = {
+  overview: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+  dashboard: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+  "issue-triage": '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/>',
+  inference: '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/>',
+  content: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+  browsie: '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  routines: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/><path d="M12 7v5l3 2"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
+  services: '<rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><circle cx="7" cy="7" r=".8"/><circle cx="7" cy="17" r=".8"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  "guitar-tuner": '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  mashup: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  emm: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>',
+  inventory: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  social: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  "llm-bot": '<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
+  "private-browser-agents": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  t3: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  harness: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  "liens-recherche": '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  default: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="2"/>',
+};
+
+function iconSvg(id, fallbackIcon) {
+  const key = APP_ICONS[id] ? id : (APP_ICONS[fallbackIcon] ? fallbackIcon : "default");
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${APP_ICONS[key]}</svg>`;
+}
+
 function link(id, name, icon, external = false) {
   const el = document.createElement("a");
   el.className = "app"; el.href = `#${id}`; el.dataset.id = id;
   el.setAttribute("aria-label", external ? `${name} (opens in a new window)` : name);
-  el.innerHTML = `<img src="icons/${icon}.png" alt="" width="36" height="36"><span class="lbl"></span><span class="open" hidden title="Open in the hub"></span>`;
+  el.innerHTML = `${iconSvg(id, icon)}<span class="lbl"></span><span class="open" hidden title="Open in the hub"></span>`;
   el.querySelector(".lbl").textContent = name;
   if (external) {
     const ext = document.createElement("span");
-    ext.className = "ext"; ext.setAttribute("aria-hidden", "true"); ext.textContent = "↗";
+    ext.className = "ext"; ext.setAttribute("aria-hidden", "true");
+    ext.innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>';
     el.append(ext);
   }
   return el;
@@ -247,17 +278,17 @@ $("#theme").addEventListener("click", () => {
   for (const [id, f] of frames) if (f.dataset.loaded === "1") sendTheme(f, byId(id));
 });
 
-// Names are shown unless hidden (hub.wide = "0").
+// Compact icon rail by default (hub.wide = "1" expands names).
 function applyWide(on) {
   document.documentElement.classList.toggle("wide", on);
   const b = $("#wide"); b.setAttribute("aria-pressed", String(on));
   b.title = on ? "Hide names" : "Show names"; b.setAttribute("aria-label", b.title);
   b.querySelector("span").textContent = b.title;
 }
-applyWide(store.get("hub.wide") !== "0");
+applyWide(store.get("hub.wide") === "1");
 $("#wide").addEventListener("click", () => {
   const on = !document.documentElement.classList.contains("wide");
-  store.set("hub.wide", on ? null : "0"); applyWide(on); hideTip();
+  store.set("hub.wide", on ? "1" : null); applyWide(on); hideTip();
 });
 
 // Alt+1..9: the entries of the bar, "More" included (while the hub itself has the focus, not inside an app).

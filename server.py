@@ -19,7 +19,7 @@ from overview import state as overview_state
 
 ROOT = config.ENGINE
 FILES = {"index.html", "hub.css", "hub.js", "bar.js", "inhub.js", "ui.css", "manifest.webmanifest", "icon.svg",
-         "icon-192.png", "icon-512.png", "fonts/Inter.woff2"}
+         "icon-192.png", "icon-512.png", "fonts/Inter.woff2", "fonts/Geist.woff2", "fonts/GeistMono.woff2"}
 HARNESS_FILES = {"index.html", "harness.css", "harness.js"}
 TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
          ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2",
