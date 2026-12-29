@@ -97,6 +97,8 @@ const placeIcon = (p) => {
   return p && (p.name || p.id) ? `<img src="${letterTile(p)}" alt="">` : svg("house");
 };
 const tile = (inner, st = "", size = "") => `<span class="tile ${st} ${size}" aria-hidden="true">${inner}</span>`;
+const nowTile = (inner) => tile(inner, "mini now-tile");
+const browsieTile = () => nowTile(placeIcon(place("browsie") || { id: "browsie", name: "Browsie" }));
 const dot = (st = "") => `<span class="dot ${st}" aria-hidden="true"></span>`;
 
 /* ---------- rows ---------- */
@@ -112,7 +114,7 @@ function rowEl(r, inner) {
 function metaHtml(r) {
   const why = (r.why || []).map((w) => `<span class="why ${w.tone || ""}">${svg(w.ic)}<span>${esc(w.text)}</span></span>`).join("");
   const ctx = (r.ctx || []).filter(Boolean).map((c) => `<span class="ctx">${esc(c)}</span>`).join("");
-  const live = r.live ? `<span class="live-dot" aria-hidden="true"></span>` : "";
+  const live = r.live ? `<span class="run-tag"><span class="live-dot" aria-hidden="true"></span><span>Running</span></span>` : "";
   const all = live + why + ctx;
   return all ? `<span class="rmeta">${all}</span>` : "";
 }
@@ -204,22 +206,24 @@ function now(d) {
   for (const [mid, ss] of byMachine) {
     groups.push({ name: machineName(mid), ic: machineIcon(mid), rows: ss.map((s) => ({
       act: "session:" + s.id, p: s.place, live: true, what: s.title_en || s.title || "Session", ctx: [placeName(s.place)],
+      tile: nowTile(placeIcon(place(s.place))),
     })) });
   }
   const missions = d.agents?.running || [];
   if (missions.length) groups.push({ name: "Browsie", ic: "bot", rows: missions.map((t) => ({
-    href: t.url || link("agents") || null, tile: tile(svg("globe"), "mini"), live: true,
+    href: t.url || link("agents") || null, tile: browsieTile(), live: true,
     what: t.goal_en || t.goal, ctx: [t.profile, ...(t.sites || [])],
   })) });
   const runs = (d.routines || []).filter((r) => r.running);
   if (runs.length) groups.push({ name: "Routines", ic: "clock", rows: runs.map((r) => ({
     act: "routine:" + r.name, p: r.place, live: true, what: routineName(r), ctx: [placeName(r.place)],
+    tile: nowTile(placeIcon(place(r.place))),
   })) });
   const idle = (d.sessions || []).filter((s) => s.state === "idle");
   const foldEl = document.querySelector("#now .idle");
   const was = foldEl?.open;
-  const groupsHtml = groups.length ? `<div class="groups">${groups.map((g) => `<div class="group"><div class="ghead">${svg(g.ic)}<span>${esc(g.name)}</span><span class="gcount">${g.rows.length}</span></div><ul class="rows-list">${g.rows.map(rowWithTile).join("")}</ul></div>`).join("")}</div>` : `<p class="empty">${svg("moon")}<span>Nothing is running right now</span></p>`;
-  const idleHtml = idle.length ? `<details class="idle"><summary>${svg("chevdown")}<span>${plural(idle.length, "idle session")}</span></summary><ul>${idle.map((s) => `<li><button type="button" class="lnk" data-act="session:${esc(s.id)}">${esc(s.title_en || s.title || "Session")}</button><span class="k">${esc(placeName(s.place))}, ${esc(machineName(s.machine))}, ${esc(ago(s.idle_s || 0))} ago</span></li>`).join("")}</ul></details>` : "";
+  const groupsHtml = groups.length ? `<div class="groups">${groups.map((g) => `<div class="group"><div class="ghead">${tile(svg(g.ic), "mini gicon")}<span class="gname">${esc(g.name)}</span><span class="gcount">${g.rows.length}</span></div><ul class="rows-list">${g.rows.map(rowWithTile).join("")}</ul></div>`).join("")}</div>` : `<p class="empty">${svg("moon")}<span>Nothing is running right now</span></p>`;
+  const idleHtml = idle.length ? `<details class="idle"><summary>${svg("chevdown")}<span>${plural(idle.length, "idle session")}</span></summary><ul>${idle.map((s) => `<li>${tile(placeIcon(place(s.place)), "", "xs")}<button type="button" class="lnk" data-act="session:${esc(s.id)}">${esc(s.title_en || s.title || "Session")}</button><span class="k">${esc(placeName(s.place))}, ${esc(machineName(s.machine))}, ${esc(ago(s.idle_s || 0))} ago</span></li>`).join("")}</ul></details>` : "";
   put($("#now"), `<h2>Working now</h2>${groupsHtml}${idleHtml}`);
   const f2 = document.querySelector("#now .idle");
   if (f2 && was) f2.open = true;
