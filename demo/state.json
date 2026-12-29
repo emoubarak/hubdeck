@@ -263,6 +263,12 @@
   "resets": {
    "$day": 3,
    "time": "T08:00:00"
+  },
+  "five_hour": {
+   "percent": 62,
+   "resets": {
+    "$in": 4620
+   }
   }
  },
  "openrouter": {

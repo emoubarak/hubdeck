@@ -152,7 +152,8 @@ def test_reorder_accepts_the_gitignored_instance_folder(hub, monkeypatch):
 
 def test_demo_mode_serves_synthetic_data():
     code = ("from overview import state; from harness import scan; d = state.state(); "
-            "assert d['places'] and d['at'] > 0 and isinstance(d['agenda'][0]['start'], str); assert scan.scan()['projects']")
+            "assert d['places'] and d['at'] > 0 and isinstance(d['agenda'][0]['start'], str); assert scan.scan()['projects']; "
+            "assert d['quota']['five_hour']['percent'] == 62 and d['quota']['five_hour']['resets'].endswith('Z')")
     subprocess.run([sys.executable, "-c", code], cwd=ENGINE, env={**os.environ, "HUBDECK_DEMO": "1"}, check=True)
 
 
@@ -176,3 +177,15 @@ def test_places_alone_are_a_source_and_their_units_are_read(monkeypatch):
     assert d["ui"]["sources"] == ["places"] and d["places"][0]["down"] == []
     monkeypatch.setattr(state, "_units", lambda: {})
     assert state._compute()["places"][0]["status"] == "down"
+
+
+def test_quota_reports_weekly_and_five_hour(monkeypatch):
+    from overview import state
+    sample = {"limits": [{"kind": "weekly_all", "percent": 48.5, "resets_at": "2027-01-03T16:53:21Z"}],
+              "five_hour": {"percent": 100.0, "resets_at": "2026-12-29T06:45:16Z"}}
+    monkeypatch.setattr(state, "cfg", lambda name: {"url": "http://quota.invalid/usage"} if name == "quota" else {})
+    monkeypatch.setattr(state, "_get", lambda url, timeout=3: sample)
+    assert state._quota() == {"week": 48.5, "resets": "2027-01-03T16:53:21Z",
+                              "five_hour": {"percent": 100.0, "resets": "2026-12-29T06:45:16Z"}}
+    monkeypatch.setattr(state, "_get", lambda url, timeout=3: {"five_hour": {"percent": 40.0, "resets": None}})
+    assert state._quota() == {"week": None, "resets": None, "five_hour": {"percent": 40.0, "resets": None}}

@@ -1,7 +1,7 @@
 // node --test tests/*.mjs
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {esc, plural, ago, since, at, month, shortDate, eur, gb, pct, tone} from "../overview/format.js";
+import {esc, plural, ago, left, since, at, month, shortDate, eur, gb, pct, tone} from "../overview/format.js";
 
 test("formatters: plural and escaping", () => {
   assert.equal(plural(0, "draft"), "0 drafts");
@@ -25,6 +25,11 @@ test("formatters: durations, dates and money", () => {
   assert.equal(ago(90), "2 min");
   assert.equal(ago(7200), "2 h");
   assert.equal(ago(259200), "3 days");
+  assert.equal(left(0), "0s");
+  assert.equal(left(59), "59s");
+  assert.equal(left(60), "1 min");
+  assert.equal(left(3590), "1 h");
+  assert.equal(left(4620), "1 h 17 min");
   assert.equal(since(0), "never");
   assert.equal(month("2026-12"), "Dec");
   assert.equal(month("2026-12", "long"), "December");

@@ -8,7 +8,7 @@
    Live data: state.json, polled every 10 s while the page is visible. A source that is off stays hidden. */
 
 import {verdict} from "./verdict.js";
-import {esc, plural, ago, since, at, month, shortDate, eur, gb, pct, tone} from "./format.js";
+import {esc, plural, ago, since, left, at, month, shortDate, eur, gb, pct, tone} from "./format.js";
 
 const POLL = 10000;
 const link = (k) => S.ui.links[k] || "";
@@ -327,16 +327,24 @@ function ai(d) {
     put(el, `<h2>AI usage</h2><p class="empty">${loading ? "Reading usage…" : "No usage reported yet"}</p>`);
     return;
   }
+  const meter = (p, t = "") => `<svg class="meter" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8" rx="4"/>${p == null ? "" : `<rect class="fill ${t}" width="${Math.max(2, p).toFixed(1)}" height="8" rx="4"/>`}</svg>`;
   const bar = (k) => {
     const limit = Number(k.limit) || 0;
     const p = limit ? Math.min(100, (Number(k.month) || 0) / limit * 100) : null;
-    const t = p == null ? "" : tone(p);
-    const meter = `<svg class="meter" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8" rx="4"/>${p == null ? "" : `<rect class="fill ${t}" width="${Math.max(2, p).toFixed(1)}" height="8" rx="4"/>`}</svg>`;
-    return `<div class="fr"><span class="frname" title="${esc(k.name)}">${esc(k.name)}</span>${meter}<b class="frval">$${Number(k.month || 0).toFixed(2)}${limit ? ` <small>/ ${esc(k.limit)}</small>` : ""}</b></div>`;
+    return `<div class="fr"><span class="frname" title="${esc(k.name)}">${esc(k.name)}</span>${meter(p, p == null ? "" : tone(p))}<b class="frval">$${Number(k.month || 0).toFixed(2)}${limit ? ` <small>/ ${esc(k.limit)}</small>` : ""}</b></div>`;
   };
   const keys = or?.keys || [];
   const orHtml = or ? `<div class="orblock"><h3>OpenRouter <b>$${Number(or.month || 0).toFixed(2)}</b> <span>this month</span></h3>${keys.length ? `<div class="frs">${keys.map(bar).join("")}</div>` : ""}</div>` : "";
-  put(el, `<h2>AI usage</h2><div class="aiw${q && or ? "" : " solo"}">${q ? ring(q) : ""}${orHtml}</div>`);
+  const fh = q?.five_hour;
+  const agy = fh && fh.percent != null ? (() => {
+    const p = Math.max(0, Math.min(100, Number(fh.percent) || 0));
+    const end = fh.resets ? Date.parse(fh.resets) : NaN;
+    const when = Number.isFinite(end) ? (end <= Date.now() ? "resetting" : `resets in ${left((end - Date.now()) / 1000)}`) : "";
+    return `<div class="agylim"><div class="agylim-h"><span>Antigravity 5h</span><b>${Math.round(p)}% used</b>${when ? `<em>${esc(when)}</em>` : ""}</div>${meter(p, tone(p))}</div>`;
+  })() : "";
+  const col = orHtml || agy ? `<div class="usagecol">${orHtml}${agy}</div>` : "";
+  const top = q && q.week != null || or ? `<div class="aiw${q && q.week != null && or ? "" : " solo"}">${q && q.week != null ? ring(q) : ""}${col}</div>` : col;
+  put(el, `<h2>AI usage</h2>${top}`);
 }
 function money(d) {
   const el = $("#money");
