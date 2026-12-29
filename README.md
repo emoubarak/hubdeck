@@ -59,8 +59,8 @@ No build step: the server is Python standard library, the pages are plain JavaSc
 - Groups: several apps behind one entry with tabs, or folded in a "More" drawer. On a phone the bar goes to the bottom.
 - Drag to reorder. The order is written to your instance's `apps.json`, and can be committed and pushed.
 - One light or dark theme, sent to every app that listens (`inhub.js` shows the receiving side).
-- Overview: places up or down, failed routines, agent sessions waiting for an answer, tickets due, calendar, machines,
-  AI spend, money, backups. Every source is off until configured. It does not say "All calm" while the issues, routines, CI,
+- Overview: places up or down, failed routines, agent sessions waiting for an answer, tickets due, calendar, machines with online/offline
+  state, AI spend, money, backups. Every source is off until configured. It does not say "All calm" while the issues, routines, CI,
   calendar, browsie or Uptime Kuma source is unread; a failure of another source only leaves its section empty.
 - Harness: skills, hooks, plugins, MCP servers, rules and memories, global and per project. Names and counts only: no env
   value, hook command or server address leaves the machine's files.
