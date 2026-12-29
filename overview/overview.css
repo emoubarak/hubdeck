@@ -362,24 +362,13 @@ em.bad { color: var(--danger); }
 
 /* AI usage and money */
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: start; }
-.aiw { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 18px; align-items: start; }
-.aiw.solo { grid-template-columns: minmax(0, 1fr); }
-.ring { display: grid; justify-items: center; gap: 5px; text-align: center; }
-.ring-dial { position: relative; width: 76px; height: 76px; display: grid; place-items: center; }
-.ring-dial svg { width: 76px; height: 76px; }
-.ring-dial b { position: absolute; font-family: var(--mono); font-size: 13.5px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ring .rt { fill: none; stroke: var(--track); stroke-width: 7; }
-.ring .rf { fill: none; stroke: var(--ok); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray .6s var(--ease); }
-.ring.warn .rf { stroke: var(--warn); }
-.ring.bad .rf { stroke: var(--danger); }
-.ring > span { font-size: 12.5px; line-height: 1.25; font-weight: 500; }
-.ring small { font-size: 12px; line-height: 1.3; color: var(--muted); }
+.aiw { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .orblock { min-width: 0; }
 .orblock h3 { font-size: 12.5px; line-height: 1.3; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
 .orblock h3 b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .orblock h3 span { color: var(--faint); font-weight: 400; }
-.frs { display: grid; gap: 6px; }
-.fr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, 35%) auto; align-items: center; gap: 10px; font-size: 12.5px; line-height: 1.3; }
+.frs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(56px, 35%) auto; align-items: center; column-gap: 10px; row-gap: 6px; }
+.fr { display: contents; font-size: 12.5px; line-height: 1.3; }
 .frname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
 .frval { text-align: right; white-space: nowrap; font-family: var(--mono); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .frval small { font-size: 12px; color: var(--muted); font-weight: 400; }
@@ -488,8 +477,7 @@ em.bad { color: var(--danger); }
   .mgrid { gap: 16px; }
   .parts { grid-template-columns: repeat(auto-fit, minmax(77px, 1fr)); gap: 12px 8px; }
   .part .k { display: grid; align-content: end; justify-items: center; min-height: 2.6em; max-width: 100%; }
-  .aiw { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .ring { justify-items: start; text-align: left; }
+  .frs { grid-template-columns: minmax(0, 1fr) minmax(56px, 35%) auto; }
   .dscroll { padding: 16px 14px 18px; }
   .detail .close { top: 6px; right: 6px; }
   .dh { margin-right: 36px; }

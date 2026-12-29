@@ -292,12 +292,6 @@ function week(d) {
 }
 
 /* ---------- 5. machines, AI usage, money ---------- */
-function ring(q) {
-  const p = Math.max(0, Math.min(100, Number(q.week) || 0));
-  const r = 30, c = 2 * Math.PI * r, f = p / 100 * c, t = tone(p);
-  const resets = q.resets ? new Date(q.resets).toLocaleDateString("en-GB", { weekday: "short" }) : "";
-  return `<div class="ring ${t}"><div class="ring-dial"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="rt" cx="38" cy="38" r="${r}"/>${f > 0 ? `<circle class="rf" cx="38" cy="38" r="${r}" stroke-dasharray="${f.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 38 38)"/>` : ""}</svg><b>${esc(q.week)}%</b></div><span>Claude week</span>${resets ? `<small>resets ${esc(resets)}</small>` : ""}</div>`;
-}
 const fan = (x, y) => `<g transform="translate(${x} ${y})"><circle class="a-hole" r="25"/><g class="a-fan">${cells(7, (i) => `<path transform="rotate(${i * 360 / 7})" d="M0-5C8-9 9-17 3-22C-3-21-5-12 0-5z"/>`)}</g><circle class="a-hub" r="5"/></g>`;
 const lit = (i, on, t) => `cell${i < on ? " on" + (t ? " " + t : "") : ""}`;
 const cpuOf = (m) => m.cpu ?? (m.load != null && m.cores ? Math.min(100, pct(m.load, m.cores)) : null);
@@ -327,12 +321,12 @@ function machines(d) {
   put($("#machines"), `<h2>Machines</h2><div class="mgrid${solo}">${main ? bigMachine(main) : ""}${others.length ? `<ul class="others">${small}</ul>` : ""}</div>`);
 }
 function ai(d) {
-  const q = d.quota, or = d.openrouter;
-  const show = has("quota") || has("openrouter");
+  const or = d.openrouter;
+  const show = has("openrouter");
   const el = $("#ai");
   el.hidden = !show;
   if (!show) return;
-  if (!q && !or) {
+  if (!or) {
     const loading = (S.loading || []).includes("openrouter");
     put(el, `<h2>AI usage</h2><p class="empty">${loading ? "Reading usage…" : "No usage reported yet"}</p>`);
     return;
@@ -344,9 +338,9 @@ function ai(d) {
     const meter = `<svg class="meter" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="8" rx="4"/>${p == null ? "" : `<rect class="fill ${t}" width="${Math.max(2, p).toFixed(1)}" height="8" rx="4"/>`}</svg>`;
     return `<div class="fr"><span class="frname" title="${esc(k.name)}">${esc(k.name)}</span>${meter}<b class="frval">$${Number(k.month || 0).toFixed(2)}${limit ? ` <small>/ ${esc(k.limit)}</small>` : ""}</b></div>`;
   };
-  const keys = or?.keys || [];
-  const orHtml = or ? `<div class="orblock"><h3>OpenRouter <b>$${Number(or.month || 0).toFixed(2)}</b> <span>this month</span></h3>${keys.length ? `<div class="frs">${keys.map(bar).join("")}</div>` : ""}</div>` : "";
-  put(el, `<h2>AI usage</h2><div class="aiw${q && or ? "" : " solo"}">${q ? ring(q) : ""}${orHtml}</div>`);
+  const keys = or.keys || [];
+  const orHtml = `<div class="orblock"><h3>OpenRouter <b>$${Number(or.month || 0).toFixed(2)}</b> <span>this month</span></h3>${keys.length ? `<div class="frs">${keys.map(bar).join("")}</div>` : ""}</div>`;
+  put(el, `<h2>AI usage</h2><div class="aiw">${orHtml}</div>`);
 }
 function money(d) {
   const el = $("#money");
