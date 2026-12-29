@@ -134,7 +134,7 @@ svg.ic { width: 16px; height: 16px; flex: none; transform-origin: center; }
 .in-hub body { padding-top: 20px; }
 
 /* status line — open header, no heavy card box */
-.status { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 0 18px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.status { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px 0 14px; background: transparent; border: 0; border-radius: 0; }
 .status-ic { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 7px; background: transparent; color: var(--muted); }
 .status-ic .ic { width: 18px; height: 18px; }
 .status.calm .status-ic { color: var(--ok); }
@@ -173,7 +173,7 @@ main { display: block; }
 .panel h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin: 0 0 14px; font-size: 13.5px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; color: var(--muted); }
 .panel h2 small { font-size: 12px; font-weight: 400; color: var(--faint); font-family: var(--mono); }
 .panel.list { padding: 0; background: transparent; border: 0; border-radius: 0; overflow: visible; }
-.panel.list > h2 { margin: 0; padding: 0 0 10px; border-bottom: 1px solid var(--line); }
+.panel.list > h2 { margin: 0; padding: 0 0 8px; }
 .count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 6px; background: var(--control); color: var(--muted); font: 500 12px/1 var(--mono); font-variant-numeric: tabular-nums; }
 .empty { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 0; font-size: 13px; color: var(--muted); }
 .empty .ic { width: 16px; height: 16px; color: var(--faint); }
@@ -260,7 +260,6 @@ main { display: block; }
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary:hover { background: var(--hover); }
 .fold > summary:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
-.fold[open] > summary { border-bottom: 1px solid var(--line); }
 .fic { display: inline-flex; color: var(--muted); }
 .fic .ic { width: 16px; height: 16px; }
 .fic.ok { color: var(--ok); }
@@ -391,7 +390,7 @@ em.bad { color: var(--danger); }
 .mbar rect { fill: var(--bar); }
 .mbar rect.now { fill: var(--bar-now); }
 .mlbl { font-size: 12px; line-height: 1.2; color: var(--muted); white-space: nowrap; }
-.mstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.mstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin-top: 14px; padding-top: 0; }
 .mstats:empty { display: none; }
 .mstat { min-width: 0; display: grid; gap: 2px; }
 .mstat .k { font-size: 12px; color: var(--muted); }
@@ -452,13 +451,13 @@ em.bad { color: var(--danger); }
   body { padding: 12px 12px 36px; }
   .top { font-size: 22px; }
   .in-hub body { padding-top: 12px; }
-  .status { flex-wrap: wrap; padding: 12px; }
+  .status { flex-wrap: wrap; padding: 10px 0 14px; }
   .say { font-size: 18px; }
   .status-act { width: 100%; }
   .status-act .btn { flex: 1; }
   .panel { padding: 14px 12px; }
   .panel.list, .panel.fold { padding: 0; }
-  .panel.list > h2 { padding: 12px 12px 8px; }
+  .panel.list > h2 { padding: 0 12px 8px; }
   .row { padding: 10px 12px; gap: 10px; }
   .ghead { padding: 9px 12px 6px; }
   .idle > summary { padding: 10px 12px; }
