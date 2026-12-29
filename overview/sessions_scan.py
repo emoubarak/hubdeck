@@ -10,7 +10,8 @@ state it reports itself (busy, waiting, idle). Without it (older versions), the 
 - « blocked » when a tool call has had no result for more than 10 min (a permission prompt, most likely: a foreground
   command cannot run longer than that);
 - « working » when it wrote less than 30 min ago and is not done;
-- « idle » when its last answer ended its turn, or you stopped it with Esc: nothing waits for you.
+- « idle » when its last answer ended its turn, when you stopped it with Esc, or when it stopped on a usage limit:
+  nothing waits for you.
 """
 import json
 import os
@@ -29,6 +30,30 @@ def paths_pattern(repos_dir="repos"):
 
 CHEMIN = paths_pattern()
 QUESTIONS = {"AskUserQuestion", "ExitPlanMode"}
+LIMIT = re.compile(r"(?:hit your (?:[\w-]+\s+){0,3}limit|usage[ _-]?limit|rate[ _-]?limit|quota|too many requests|resource[ _]exhausted)", re.I)
+LIMIT_MESSAGE = re.compile(
+    r"^(?:you(?:'ve| have) hit your (?:[\w-]+\s+){0,3}limit|"
+    r"(?:claude(?: ai)?\s+)?(?:usage|rate)[ _-]?limit(?:[ _-](?:reached|exceeded))?|"
+    r"quota[ _-]exceeded|too many requests|resource[ _]exhausted)\b",
+    re.I)
+
+
+def is_limit_reason(reason):
+    """Why a session is waiting or stopped, when that reason is a usage/rate limit rather than a question."""
+    return bool(LIMIT.search(str(reason or "")))
+
+
+def stopped_on_limit(d):
+    """The last assistant message is itself a usage/rate limit notice, not ordinary prose mentioning one."""
+    if not isinstance(d, dict) or d.get("type") != "assistant":
+        return False
+    m = d.get("message") or {}
+    if not isinstance(m, dict):
+        return False
+    c = m.get("content")
+    parts = [c] if isinstance(c, str) else [x.get("text", "") for x in c or [] if isinstance(x, dict) and x.get("type") == "text"]
+    text = " ".join(str(x) for x in parts).strip()
+    return bool(text and (LIMIT.fullmatch(text) or LIMIT_MESSAGE.match(text)))
 
 
 def live_agy():
@@ -110,12 +135,17 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
         if alive is not None:   # the terminal says what it is doing: no guessing from the transcript
             st = alive[f.stem].get("status")
             why = str(alive[f.stem].get("waitingFor") or "")
-            states = ("blocked" if "permission" in why.lower() else "asks") if st == "waiting" else "working" if st == "busy" else "idle"
+            if st == "waiting":
+                states = "blocked" if "permission" in why.lower() else "idle" if is_limit_reason(why) else "asks"
+            else:
+                states = "working" if st == "busy" else "idle"
             out.append({"id": f.stem[:8], "title": title or pathlib.Path(cwd).name, "cwd": cwd.replace(str(pathlib.Path.home()), "~"),
                         "lieu": where, "state": states, "idle_s": int(age)})
             continue
         tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-        if last["type"] == "assistant" and QUESTIONS & set(tools):
+        if last["type"] == "assistant" and stopped_on_limit(last):
+            states = "idle"
+        elif last["type"] == "assistant" and QUESTIONS & set(tools):
             states = "asks"
         elif last["type"] == "assistant" and tools and age > 600:
             states = "blocked"
@@ -166,7 +196,9 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
                 continue
             m = last.get("message") or {}
             tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-            if last["type"] == "assistant" and QUESTIONS & set(tools):
+            if last["type"] == "assistant" and stopped_on_limit(last):
+                states = "idle"
+            elif last["type"] == "assistant" and QUESTIONS & set(tools):
                 states = "asks"
             elif last["type"] == "assistant" and tools and age > 600:
                 states = "blocked"
