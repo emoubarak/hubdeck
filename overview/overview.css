@@ -315,10 +315,11 @@ main { display: block; }
 /* machines */
 .mgrid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .mgrid.solo { grid-template-columns: minmax(0, 1fr); }
-.mhead { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.mhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .mhead .ic { width: 17px; height: 17px; color: var(--muted); }
-.mhead h3 { font-size: 14px; line-height: 1.3; font-weight: 600; }
-.disk { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mhead h3 { font-size: 14px; line-height: 1.3; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.mtags { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.disk { font-family: var(--mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 em.warn, em.bad { font-style: normal; font-weight: 600; }
 em.warn { color: var(--warn); }
 em.bad { color: var(--danger); }
@@ -346,14 +347,18 @@ em.bad { color: var(--danger); }
 .cell.on { fill: var(--ok); }
 .cell.on.warn { fill: var(--warn); }
 .cell.on.bad { fill: var(--danger); }
-.others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 2px 12px; align-content: start; }
-.other { display: flex; align-items: center; gap: 8px; min-height: 40px; min-width: 0; }
-.other > .ic { width: 16px; height: 16px; color: var(--muted); }
-.other b { font-size: 13px; line-height: 1.25; font-weight: 500; overflow-wrap: anywhere; }
-.ostate { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; flex: none; font-size: 12px; color: var(--muted); }
-.ostate i { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
-.other.off { opacity: .6; }
-.other.off .ostate i { background: var(--faint); }
+.others { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
+.other { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; padding: 4px 2px; border-bottom: 1px solid var(--line); min-width: 0; }
+.other:last-child { border-bottom: 0; }
+.other > .ic { width: 17px; height: 17px; color: var(--muted); }
+.other.offline > .ic { color: var(--faint); }
+.other b { font-size: 13.5px; line-height: 1.25; font-weight: 500; overflow-wrap: anywhere; }
+.other.offline b { color: var(--muted); }
+.mstate { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); font-size: 12px; line-height: 1.25; font-weight: 500; white-space: nowrap; }
+.mstate .ic { width: 14px; height: 14px; }
+.mstate.online .ic { color: var(--ok); }
+.mstate.offline { border-style: dashed; background: var(--recessed); color: var(--muted); }
+.mstate.offline .ic { color: var(--faint); }
 
 /* AI usage and money */
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: start; }

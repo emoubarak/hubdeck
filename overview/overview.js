@@ -70,6 +70,7 @@ const I = {
   inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1Z"/>',
   terminal: '<path d="m4 17 6-5-6-5M12 19h8"/>',
   circle: '<circle cx="12" cy="12" r="9"/>',
+  power: '<path d="M12 2v10"/><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/>',
 };
 const svg = (name, c = "") => `<svg class="ic${c ? " " + c : ""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name] || I.circle}</svg>`;
 
@@ -78,6 +79,7 @@ const machineIcon = (id) => {
   return I[key] ? key : "laptop";
 };
 const machineName = (id) => (S.machines || []).find((m) => m.id === id)?.name || id;
+const mstate = (online) => `<span class="mstate ${online ? "online" : "offline"}">${svg(online ? "check" : "power")}<span>${online ? "online" : "offline"}</span></span>`;
 const place = (id) => (S.places || []).find((p) => p.id === id);
 const placeName = (id) => place(id)?.name || id;
 const routineName = (r) => r.title || r.name || "Routine";
@@ -312,7 +314,7 @@ function bigMachine(m) {
     g ? part(card, "GPU", g.util == null ? "n/a" : g.util + "%", g.vram_total ? `${(g.vram_used / 1024).toFixed(1)}&nbsp;/&nbsp;${(g.vram_total / 1024).toFixed(0)} GB, ${g.temp}&nbsp;°C` : "", "") : "",
   ].filter(Boolean).join("");
   const disk = m.disk != null ? `<span class="disk"><em class="${m.disk > 90 ? "bad" : m.disk > 80 ? "warn" : ""}">Disk ${m.disk}%</em></span>` : "";
-  return `<div class="machine"><div class="mhead">${svg(machineIcon(m.id))}<h3>${esc(m.name)}</h3>${disk}</div><div class="parts">${parts}</div></div>`;
+  return `<div class="machine"><div class="mhead">${svg(machineIcon(m.id))}<h3>${esc(m.name)}</h3><span class="mtags">${mstate(m.online)}${disk}</span></div><div class="parts">${parts}</div></div>`;
 }
 function machines(d) {
   const list = d.machines || [];
@@ -320,7 +322,7 @@ function machines(d) {
   if (!list.length) return;
   const main = list.find((m) => m.id === d.ui.main_machine);
   const others = list.filter((m) => !main || m.id !== main.id);
-  const small = others.map((m) => `<li class="other ${m.online ? "" : "off"}">${svg(machineIcon(m.id))}<b>${esc(m.name)}</b><span class="ostate"><i></i>${m.online ? "on" : "off"}</span></li>`).join("");
+  const small = others.map((m) => `<li class="other ${m.online ? "online" : "offline"}">${svg(machineIcon(m.id))}<b>${esc(m.name)}</b>${mstate(m.online)}</li>`).join("");
   const solo = !main || !others.length ? " solo" : "";
   put($("#machines"), `<h2>Machines</h2><div class="mgrid${solo}">${main ? bigMachine(main) : ""}${others.length ? `<ul class="others">${small}</ul>` : ""}</div>`);
 }
