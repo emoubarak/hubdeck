@@ -61,7 +61,7 @@ No build step: the server is Python standard library, the pages are plain JavaSc
 - One light or dark theme, sent to every app that listens (`inhub.js` shows the receiving side).
 - Overview: places up or down, failed routines, agent sessions waiting for an answer, tickets due, calendar, machines with online/offline
   state, AI spend, EMM, backups. Working now shows each running session, mission or routine with its place or app icon and a
-  Running badge, and keeps idle sessions folded. Backups show each job with a status icon, an OK/Stale/Failed label and its age.
+  Running badge, and keeps idle sessions folded (a session stopped on a usage limit is idle, not waiting for a permission). Backups show each job with a status icon, an OK/Stale/Failed label and its age.
   Every source is off until configured. It does not say "All calm" while the issues, routines, CI,
   calendar, browsie or Uptime Kuma source is unread; a failure of another source only leaves its section empty.
 - Harness: skills, hooks, plugins, MCP servers, rules and memories, global and per project. Names and counts only: no env
