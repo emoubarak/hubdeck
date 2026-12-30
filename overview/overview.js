@@ -493,7 +493,7 @@ function show(act) {
       asks: `It asked you a question and waits for the answer: open that terminal on ${machine}.`,
       blocked: `A tool call has had no result for more than 10 min: probably a permission prompt in that terminal on ${machine}.`,
       working: "Working.",
-      idle: "Idle: it finished its turn, nothing waits for you.",
+      idle: "Idle: it finished its turn or stopped on a usage limit, nothing waits for you.",
     }[s.state] || "";
     const st = s.state === "idle" ? "idle" : s.state === "working" ? "ok" : "warn";
     html = `<div class="dh">${tile(placeIcon(place(s.place)), st, "lg")}<div><h2 id="detailTitle">${esc(s.title_en || s.title)}</h2></div></div>${what ? `<p>${esc(what)}</p>` : ""}
