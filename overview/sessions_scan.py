@@ -10,7 +10,7 @@ state it reports itself (busy, waiting, idle). Without it (older versions), the 
 - « blocked » when a tool call has had no result for more than 10 min (a permission prompt, most likely: a foreground
   command cannot run longer than that);
 - « working » when it wrote less than 30 min ago and is not done;
-- « idle » when its last answer ended its turn, or you stopped it with Esc: nothing waits for you.
+- « idle » when its last answer ended its turn, it stopped on a usage limit, or you stopped it with Esc: nothing waits for you.
 """
 import json
 import os
@@ -29,6 +29,32 @@ def paths_pattern(repos_dir="repos"):
 
 CHEMIN = paths_pattern()
 QUESTIONS = {"AskUserQuestion", "ExitPlanMode"}
+LIMIT_TEXT = re.compile(r"usage[\s_-]*limit|usage_limit_reached|rate[\s_-]*limit|resource_exhausted|hit your .{0,24}limit|quota (?:exceeded|exhausted)", re.I)
+LIMIT_REASON = re.compile(r"usage[\s_-]*limit|rate[\s_-]*limit|quota|resource[\s_-]*exhausted", re.I)
+
+
+def _text(d):
+    """Text (and error tool results) of a transcript message, without tool inputs or thinking."""
+    content = (d.get("message") or {}).get("content")
+    if isinstance(content, str):
+        return content
+    out = []
+    for c in content or []:
+        if isinstance(c, dict) and c.get("type") == "text":
+            out.append(str(c.get("text") or ""))
+        elif isinstance(c, dict) and c.get("type") == "tool_result" and c.get("is_error"):
+            out.append(str(c.get("content") or ""))
+    return "\n".join(out)
+
+
+def limit_entry(d, agy=False):
+    """A transcript entry saying the session stopped on a usage limit: Claude Code's API error or system notice, or agy's error text."""
+    typ = d.get("type")
+    if typ == "assistant" and d.get("isApiErrorMessage"):
+        return d.get("apiError") == "usage_limit_reached" or bool(LIMIT_TEXT.search(_text(d)))
+    if typ == "system" and d.get("subtype") == "informational":
+        return "usage limit reached" in str(d.get("content") or "").lower()
+    return agy and typ in ("assistant", "user") and bool(LIMIT_TEXT.search(_text(d)))
 
 
 def live_agy():
@@ -86,17 +112,23 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
         except OSError:
             continue
         cwd = title = last = None
-        lieux = []
+        lieux, limited = [], False
         for l in lines:
-            if '"aiTitle"' in l or '"customTitle"' in l or '"cwd"' in l or '"type":"assistant"' in l or '"type":"user"' in l or '"type": "assistant"' in l or '"type": "user"' in l:
+            if '"aiTitle"' in l or '"customTitle"' in l or '"cwd"' in l or '"type":"assistant"' in l or '"type":"user"' in l or '"type": "assistant"' in l or '"type": "user"' in l or '"type":"system"' in l or '"type": "system"' in l or '"isApiErrorMessage"' in l:
                 try:
                     d = json.loads(l)
                 except ValueError:
                     continue
                 title = d.get("customTitle") or d.get("aiTitle") or title
                 cwd = d.get("cwd") or cwd
+                is_limit = limit_entry(d)
                 if d.get("type") in ("assistant", "user") and not d.get("isSidechain"):
                     last = d
+                    limited = is_limit
+                elif is_limit:
+                    limited = True
+                elif d.get("type") == "system" and d.get("subtype") == "informational" and "usage limit" in str(d.get("content") or "").lower() and "reset" in str(d.get("content") or "").lower():
+                    limited = False
                 if d.get("type") == "assistant":
                     for c in (d.get("message") or {}).get("content") or []:
                         if isinstance(c, dict) and c.get("type") == "tool_use":
@@ -110,12 +142,17 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
         if alive is not None:   # the terminal says what it is doing: no guessing from the transcript
             st = alive[f.stem].get("status")
             why = str(alive[f.stem].get("waitingFor") or "")
-            states = ("blocked" if "permission" in why.lower() else "asks") if st == "waiting" else "working" if st == "busy" else "idle"
+            if st == "waiting":
+                states = "idle" if LIMIT_REASON.search(why) else "blocked" if "permission" in why.lower() else "asks"
+            else:
+                states = "working" if st == "busy" else "idle"
             out.append({"id": f.stem[:8], "title": title or pathlib.Path(cwd).name, "cwd": cwd.replace(str(pathlib.Path.home()), "~"),
                         "lieu": where, "state": states, "idle_s": int(age)})
             continue
         tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-        if last["type"] == "assistant" and QUESTIONS & set(tools):
+        if limited:
+            states = "idle"
+        elif last["type"] == "assistant" and QUESTIONS & set(tools):
             states = "asks"
         elif last["type"] == "assistant" and tools and age > 600:
             states = "blocked"
@@ -146,7 +183,7 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
             except OSError:
                 continue
             cwd = title = last = None
-            lieux = []
+            lieux, limited = [], False
             for l in lines:
                 if '"cwd"' in l or '"type"' in l:
                     try:
@@ -154,8 +191,14 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
                     except ValueError:
                         continue
                     cwd = d.get("cwd") or cwd
+                    is_limit = limit_entry(d, agy=True)
                     if d.get("type") in ("assistant", "user") and not d.get("isSidechain") and not d.get("isMeta"):
                         last = d
+                        limited = is_limit
+                    elif is_limit:
+                        limited = True
+                    elif d.get("type") == "system" and d.get("subtype") == "informational" and "usage limit" in str(d.get("content") or "").lower() and "reset" in str(d.get("content") or "").lower():
+                        limited = False
                     if d.get("type") == "assistant":
                         for c in (d.get("message") or {}).get("content") or []:
                             if isinstance(c, dict) and c.get("type") == "tool_use":
@@ -166,7 +209,9 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
                 continue
             m = last.get("message") or {}
             tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-            if last["type"] == "assistant" and QUESTIONS & set(tools):
+            if limited:
+                states = "idle"
+            elif last["type"] == "assistant" and QUESTIONS & set(tools):
                 states = "asks"
             elif last["type"] == "assistant" and tools and age > 600:
                 states = "blocked"
