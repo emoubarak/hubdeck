@@ -10,7 +10,7 @@ state it reports itself (busy, waiting, idle). Without it (older versions), the 
 - « blocked » when a tool call has had no result for more than 10 min (a permission prompt, most likely: a foreground
   command cannot run longer than that);
 - « working » when it wrote less than 30 min ago and is not done;
-- « idle » when its last answer ended its turn, or you stopped it with Esc: nothing waits for you.
+- « idle » when its last answer ended its turn, you stopped it with Esc, or it stopped on a usage limit: nothing waits for you.
 """
 import json
 import os
@@ -29,6 +29,14 @@ def paths_pattern(repos_dir="repos"):
 
 CHEMIN = paths_pattern()
 QUESTIONS = {"AskUserQuestion", "ExitPlanMode"}
+LIMIT = re.compile(r"\b(?:usage|rate)[ _-]limit|\bhit your (?:[\w-]+ )?limit", re.I)
+
+
+def limit_stop(entry):
+    """the harness's own error entry saying a limit is reached (never what you or the model write about limits)"""
+    if not entry.get("isApiErrorMessage"):
+        return False
+    return entry.get("error") == "rate_limit" or bool(LIMIT.search(json.dumps((entry.get("message") or {}).get("content"))))
 
 
 def live_agy():
@@ -110,12 +118,16 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
         if alive is not None:   # the terminal says what it is doing: no guessing from the transcript
             st = alive[f.stem].get("status")
             why = str(alive[f.stem].get("waitingFor") or "")
+            if st == "waiting" and "permission" not in why.lower() and (LIMIT.search(why) or limit_stop(last)):
+                st = "idle"   # stopped on a limit: no answer of yours unblocks it
             states = ("blocked" if "permission" in why.lower() else "asks") if st == "waiting" else "working" if st == "busy" else "idle"
             out.append({"id": f.stem[:8], "title": title or pathlib.Path(cwd).name, "cwd": cwd.replace(str(pathlib.Path.home()), "~"),
                         "lieu": where, "state": states, "idle_s": int(age)})
             continue
         tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-        if last["type"] == "assistant" and QUESTIONS & set(tools):
+        if limit_stop(last):
+            states = "idle"
+        elif last["type"] == "assistant" and QUESTIONS & set(tools):
             states = "asks"
         elif last["type"] == "assistant" and tools and age > 600:
             states = "blocked"
@@ -166,7 +178,9 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
                 continue
             m = last.get("message") or {}
             tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-            if last["type"] == "assistant" and QUESTIONS & set(tools):
+            if limit_stop(last):
+                states = "idle"
+            elif last["type"] == "assistant" and QUESTIONS & set(tools):
                 states = "asks"
             elif last["type"] == "assistant" and tools and age > 600:
                 states = "blocked"
