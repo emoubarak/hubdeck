@@ -56,7 +56,9 @@ No build step: the server is Python standard library, the pages are plain JavaSc
   already shown closes it and frees the memory. Ctrl+click, middle click or "Own window" opens it apart. Alt+1..9 switches.
 - The hub remembers on this device the last active app, the open apps and each app's inner path/hash (reported by
   `inhub.js`), and restores them on reload; an explicit `#<app>` address wins.
-- Groups: several apps behind one entry with tabs, or folded in a "More" drawer. On a phone the bar goes to the bottom.
+- Groups: several apps behind one entry with tabs, or folded in a "More" drawer.
+- On a phone the bar goes to the bottom and stays hidden behind a thin arrow strip: tap it, choose an app, it hides again. The
+  pin keeps it on screen. A long press on an open app closes it (a tap does not).
 - Drag to reorder. The order is written to your instance's `apps.json`, and can be committed and pushed.
 - One light or dark theme, sent to every app that listens (`inhub.js` shows the receiving side).
 - Overview: places up or down, failed routines, agent sessions waiting for an answer, tickets due, calendar, machines with online/offline

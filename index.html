@@ -10,15 +10,17 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="ui.css">
 <link rel="stylesheet" href="hub.css">
-<script>try{const t=localStorage.getItem("hub.theme");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("hub.wide")==="1")document.documentElement.classList.add("wide")}catch(e){}</script>
+<script>try{const t=localStorage.getItem("hub.theme");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("hub.wide")==="1")document.documentElement.classList.add("wide");if(localStorage.getItem("hub.barpin")==="1")document.documentElement.classList.add("barpin")}catch(e){}</script>
 </head>
 <body>
-<nav class="rail" aria-label="Apps">
+<nav class="rail" id="rail" aria-label="Apps">
   <div class="top">
     <ul class="apps" id="apps"></ul>
     <button class="app" id="more" type="button" aria-label="More" aria-haspopup="dialog">
       <svg class="ico dots" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg><span class="lbl">More</span><span class="open" hidden></span></button>
   </div>
+  <button class="app" id="pin" type="button" aria-pressed="false">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 3h6M10 3v6.5L7 13v3h10v-3l-3-3.5V3"/></svg></button>
   <div class="tools">
     <button class="tool" id="reload" type="button" title="Reload this app" aria-label="Reload this app">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5"/></svg><span>Reload</span></button>
@@ -30,6 +32,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Hide names</span></button>
   </div>
 </nav>
+<button class="grip" id="grip" type="button" aria-label="Show the apps" aria-controls="rail" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-6 7 6"/></svg></button>
+<div class="scrim" id="scrim"></div>
 <dialog class="drawer" id="drawer" aria-label="More apps">
   <div id="groups"></div>
   <div id="drawerTools"></div>

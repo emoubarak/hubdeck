@@ -6,7 +6,7 @@ body{display:flex;overflow:hidden;background:var(--bg);color:var(--fg)}
   scrollbar-width:none}
 .wide .rail{--w:208px;padding:10px 8px}
 .apps,.tools,.rail .top{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
-#more{display:none}
+#more,#pin,.grip,.scrim{display:none}
 #more.has{display:flex}
 .tools{padding-top:8px}
 .app,.tool{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:8px;
@@ -77,16 +77,29 @@ body{display:flex;overflow:hidden;background:var(--bg);color:var(--fg)}
   .tool{min-height:32px}
   .tools{padding-top:4px}
 }
-/* phone: the bar goes to the bottom, apps only, scrolling sideways when there are many */
+/* phone: the bar goes to the bottom, apps only, scrolling sideways when there are many. It hides behind a thin arrow
+   strip (.grip) and comes back over the app (.baropen), unless pinned (.barpin) or no app is open (.noapp) */
 @media (max-width:600px){
   body{flex-direction:column-reverse}
-  .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  .rail,.wide .rail{--w:auto;width:auto;flex-direction:row;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
     overflow:hidden;border-right:0}
-  .rail .top,.rail .apps{flex-direction:row;gap:4px}
+  .rail .top,.rail .apps{flex-direction:row;gap:0}
   .rail .top{flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .rail .apps{flex:none}
   .rail .apps li{flex:none;display:flex;justify-content:center}
   #more.has{flex:none;min-width:44px}
+  #pin{display:flex;flex:none}
+  #pin[aria-pressed="true"]{color:var(--fg)}
+  #pin[aria-pressed="true"] .ico{fill:currentColor}
+  .rail .app{-webkit-touch-callout:none;user-select:none}
+  html:not(.barpin,.noapp) .grip{display:flex;flex:none;align-items:center;justify-content:center;height:calc(20px + env(safe-area-inset-bottom));
+    padding:0 0 env(safe-area-inset-bottom);border:0;background:var(--side);color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .grip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .grip:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+  html:not(.barpin,.noapp) .rail{position:fixed;z-index:6;left:0;right:0;bottom:0;border-top:1px solid var(--line2);
+    transform:translateY(100%);visibility:hidden;transition:transform .16s var(--ease),visibility 0s .16s}
+  html.baropen:not(.barpin,.noapp) .rail{transform:none;visibility:visible;transition:transform .16s var(--ease)}
+  html.baropen:not(.barpin,.noapp) .scrim{display:block;position:fixed;inset:0;z-index:5}
   .rail .tools{display:none}
   .rail .lbl,.rail .tool span,#wide,.hubtip{display:none}
   .rail .app,.rail:not(.wide) .app{min-width:44px;min-height:44px;width:auto;justify-content:center;padding:6px}
@@ -95,6 +108,7 @@ body{display:flex;overflow:hidden;background:var(--bg);color:var(--fg)}
   .rail .app .ext{right:4px;top:4px}
   .app[aria-current="page"]::before{left:25%;right:25%;top:auto;bottom:0;width:auto;height:2px;border-radius:2px 2px 0 0}
   .drawer,.wide .drawer{margin:auto auto 0;width:100%;max-width:100%;max-height:85dvh;border-radius:14px 14px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .hubtoast{bottom:calc(72px + env(safe-area-inset-bottom))}
   #drawerTools .tools{margin-top:8px}
   #drawerTools .tool{min-height:44px}
 }

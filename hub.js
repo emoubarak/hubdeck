@@ -17,6 +17,24 @@ const recent = []; // open apps, most recently shown first (background ones lazy
 // Lets each app use the clipboard (terminal copy and paste), the microphone (dictation), the camera and full screen.
 const ALLOW = "clipboard-read; clipboard-write; fullscreen; microphone; camera; autoplay; display-capture; screen-wake-lock";
 
+// Phone: the bar stays hidden behind the arrow strip until tapped, and hides again once an app is chosen; the pin keeps
+// it on screen (remembered on this device).
+const phone = matchMedia("(max-width:600px)"), root = document.documentElement, grip = $("#grip"), pin = $("#pin");
+function showBar(on) {
+  root.classList.toggle("baropen", on); grip.setAttribute("aria-expanded", String(on));
+}
+function pinBar(on) {
+  root.classList.toggle("barpin", on); pin.setAttribute("aria-pressed", String(on));
+  pin.title = on ? "Hide the bar" : "Keep the bar on screen"; pin.setAttribute("aria-label", pin.title);
+}
+pinBar(store.get("hub.barpin") === "1");
+grip.addEventListener("click", () => showBar(true));
+$("#scrim").addEventListener("click", () => showBar(false));
+pin.addEventListener("click", () => {
+  const on = !root.classList.contains("barpin");
+  store.set("hub.barpin", on ? "1" : null); pinBar(on); showBar(false);
+});
+
 let plan = layout(APPS, GROUPS);
 const byId = (id) => APPS.find((x) => x.id === id);
 const entryOf = (id) => plan.bar.find((e) => e.apps.some((a) => a.id === id));
@@ -68,7 +86,8 @@ function link(id, name, icon, external = false) {
   }
   return el;
 }
-// a click on the entry already showing closes it (frees its RAM); a click on another switches
+// a click on the entry already showing closes it (frees its RAM); a click on another switches.
+// Phone: a tap never closes, a long press does (a finger lands on the wrong icon too easily).
 function wire(el, apps, pick) {
   el.addEventListener("click", (e) => {
     e.preventDefault();
@@ -76,7 +95,18 @@ function wire(el, apps, pick) {
     if (isExternal(pick())) { if (drawer.open) drawer.close(); popout(pick()); return; }
     const open = apps.some((a) => a.id === current && frames.has(a.id));
     if (drawer.open) drawer.close();
-    if (open) close(apps.map((a) => a.id)); else show(pick().id);
+    if (!open) show(pick().id); else if (!phone.matches) close(apps.map((a) => a.id));
+    showBar(false);
+  });
+  el.addEventListener("contextmenu", (e) => {
+    if (!phone.matches) return;
+    e.preventDefault();
+    const shut = () => {
+      const gone = apps.filter((a) => recent.includes(a.id));
+      if (!gone.length) return;
+      close(gone.map((a) => a.id)); say(`${el.getAttribute("aria-label")} closed`);
+    };
+    if (dragged) pressed = shut; else shut();   // the same press may become a drag: decided when it ends
   });
   el.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); popout(pick()); } });
   el.addEventListener("mouseenter", () => { if (!dragged) showTip(el); });
@@ -120,9 +150,9 @@ moreBtn.addEventListener("click", openMore);
 moreBtn.addEventListener("mouseenter", () => showTip(moreBtn));
 moreBtn.addEventListener("mouseleave", hideTip);
 drawer.addEventListener("click", (e) => { if (e.target === drawer) drawer.close(); });   // the backdrop
+drawer.addEventListener("close", () => showBar(false));
 
 // Phone: Reload, Own window and Theme do not fit beside the apps: they go in "More" (when there is one).
-const phone = matchMedia("(max-width:600px)");
 function placeTools() {
   (phone.matches && plan.more.length ? $("#drawerTools") : $(".rail")).append(tools);
 }
@@ -131,7 +161,7 @@ placeTools();
 tools.addEventListener("click", () => { if (drawer.open) drawer.close(); });
 
 // Drag an app to reorder the bar, or a group of "More"; the server rewrites the instance's apps.json.
-let dragged = null, before = "";
+let dragged = null, before = "", pressed = null;   // pressed: what a long press does if nothing was moved
 const ids = (ul) => [...ul.children].map((li) => li.dataset.entry);
 const order = () => flatten(ids(list), Object.fromEntries([...document.querySelectorAll("#groups ul")].map((ul) => [ul.dataset.group, ids(ul)])), plan);
 function sortable(ul) {
@@ -153,7 +183,8 @@ function sortable(ul) {
   ul.addEventListener("dragend", () => {
     if (!dragged) return;
     dragged.classList.remove("dragging"); dragged = null;
-    const next = order(); if (next.join() === before) return;
+    const press = pressed; pressed = null;
+    const next = order(); if (next.join() === before) { press?.(); return; }
     APPS.sort((a, b) => next.indexOf(a.id) - next.indexOf(b.id)); plan = layout(APPS, GROUPS); setTips();
     saveOrder(next);
   });
@@ -187,6 +218,7 @@ function hideTip() { tip.classList.remove("on"); }
 
 // open dots and the highlighted entry, in the bar and in "More"
 function mark() {
+  root.classList.toggle("noapp", !current);   // nothing to show behind: the bar stays
   const inMore = (id) => plan.more.some((g) => g.apps.some((a) => a.id === id));
   for (const el of document.querySelectorAll(".app[data-id]")) {
     const mine = tabEntry(el.dataset.id)?.apps.map((a) => a.id) || [el.dataset.id];
@@ -293,6 +325,7 @@ $("#wide").addEventListener("click", () => {
 
 // Alt+1..9: the entries of the bar, "More" included (while the hub itself has the focus, not inside an app).
 addEventListener("keydown", (e) => {
+  if (e.key === "Escape") showBar(false);
   if (!e.altKey || e.ctrlKey || e.metaKey) return;
   const el = barItems()[Number(e.key) - 1];
   if (!el) return;
