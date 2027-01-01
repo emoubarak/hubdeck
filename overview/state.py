@@ -150,11 +150,19 @@ def _routines_app():
         raise RuntimeError("Routines did not answer")
     drafts = {}
     for x in d.get("brouillons") or []:
-        if x.get("statut") == "a_valider":
+        if x.get("statut") == "a_valider" and not x.get("elsewhere"):
             g = drafts.setdefault(x.get("tache") or x.get("nom"), {"task": x.get("tache"), "name": x.get("nom") or x.get("tache"), "count": 0})
             g["count"] += 1
     return {"tasks": {t["id"]: {"title": t.get("nom"), "about": t.get("description"), "when": t.get("quand_texte"), "paused": t.get("pause")}
                       for t in d["taches"]}, "drafts": list(drafts.values())}
+
+
+def _content():
+    """What a content board waits for: {"count", "items": [{"kind", "project", "title"}]}."""
+    d = _get(cfg("content")["url"], timeout=20)
+    if not isinstance(d, dict) or "items" not in d:
+        raise RuntimeError("the content board did not answer")
+    return [{"task": "content", "name": ", ".join(x for x in (i.get("title"), i.get("project")) if x), "count": 1, "app": "content"} for i in d["items"]]
 
 
 def _my_day():
@@ -306,6 +314,7 @@ def _money():
 
 
 _SLOW = [("routines_app", _routines_app, 120, lambda: bool(cfg("routines").get("url"))),
+         ("content", _content, 60, lambda: bool(cfg("content").get("url"))),
          ("remote_sessions", _remote_sessions, 45, lambda: bool(cfg("sessions").get("hosts"))),
          ("ci", _ci, 600, lambda: on("ci")), ("openrouter", _openrouter, 600, lambda: on("openrouter")),
          ("money", _money, 300, lambda: any(cfg("money").get(k) for k in ("command", "file", "url"))),
@@ -601,7 +610,7 @@ def keep_warm(every=300):
 def ui():
     """what the page needs from the instance"""
     machines = MACHINE_CFG
-    return {"links": {k: cfg(t).get("link", "") for k, t in (("agents", "browsie"), ("routines", "routines"), ("calendar", "agenda"))},
+    return {"links": {k: cfg(t).get("link", "") for k, t in (("agents", "browsie"), ("routines", "routines"), ("calendar", "agenda"), ("content", "content"))},
             "districts": OVERVIEW.get("districts") or list(dict.fromkeys(p.get("district", "Apps") for p in PLACES)),
             "main_machine": LOCAL, "machine_icons": machines.get("icons") or {}, "labels": cfg("tickets").get("labels") or {},
             "sources": sorted([k for k, v in OVERVIEW.items() if isinstance(v, dict)] + (["places"] if PLACES else []))}
@@ -686,7 +695,7 @@ def _compute():
     sessions += r["terms"]
     agenda, tk0 = r["agenda"] or [], r["tickets"] or {"for_you": []}
     waits = remote.get("my_day") or {"tickets": [], "prs": [], "problems": []}
-    drafts = (remote.get("routines_app") or {}).get("drafts", [])
+    drafts = (remote.get("routines_app") or {}).get("drafts", []) + (remote.get("content") or [])
     _titles_wanted.update([x["title"] for x in waits["tickets"] + waits["prs"] if x.get("title")])
     goals = [t for k in ("running", "waiting", "failed_24h") for t in (r["agents"] or {}).get(k, [])]
     _titles_wanted.update([s["title"] for s in sessions] + [e["title"] for e in agenda if e.get("title")]
@@ -749,7 +758,7 @@ def _compute():
     archived = [{"id": k, "name": v.get("name"), "summary": v.get("summary")} for k, v in inv.items() if v.get("status") in ("archived", "paused", "stopped")]
 
     # "All calm" needs every source of "Needs you" read: the ones that failed, and the ones still being read
-    slow = {k: n for k, n in (("my_day", "Issues"), ("routines_app", "Routines"), ("ci", "CI")) if k in _bg}
+    slow = {k: n for k, n in (("my_day", "Issues"), ("routines_app", "Routines"), ("content", "Content"), ("ci", "CI")) if k in _bg}
     unread = [n for k, n in slow.items() if _bg[k].failed]
     unread += [n for k, n in (("agenda", "Calendar"), ("agents", "Browsie"), ("kuma", "Uptime Kuma")) if k in used and r[k] is None]
     unread += waits["problems"]

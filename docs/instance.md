@@ -77,6 +77,7 @@ Each table turns a source on; without it, nothing is called and the section is h
 | `[[overview.places]]` | `id`, `name`, `district`, `url`, `icon` (name, see below), `units`, `ports`, `kuma` (words of monitor names), `repos` (path fragments), `routines` (unit prefixes), `inv` (project ids) | |
 | `overview.units` | `prefix` of your routine units | `systemctl --user` |
 | `overview.routines` | `url`, `link` | `{taches: [{id, nom, description, quand_texte, pause}], brouillons: [{tache, nom, statut}]}` |
+| `overview.content` | `url` (`/api/waiting` of content-board), `link` | `{count, items: [{kind, project, title}]}` |
 | `overview.hermes` | `jobs` (file), `place` | Hermes `cron/jobs.json` |
 | `overview.sessions` | `roots` (transcript folders), `repos_dir`, `hosts = {name = "ssh target"}` | Claude Code JSONL |
 | `overview.terminals` | `url`, `agents`, `repos_dir` | `{sessions: [{id, agent, repo, name, state, t, host}]}` |

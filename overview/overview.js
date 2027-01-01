@@ -160,7 +160,9 @@ function needList(d) {
   for (const x of d.my_day?.prs || [])
     rows.push({ href: x.url, p: x.place, what: x.title_en || x.title,
       why: [{ ic: "warn", tone: "down", text: "PR with failing CI" }], ctx: [`${String(x.repo || "").split("/")[1] || x.repo} #${x.n}`] });
-  for (const x of d.drafts || [])
+  for (const x of (d.drafts || []).filter((x) => x.app === "content"))
+    rows.push({ href: link("content") || null, p: "content", what: x.name, why: [{ ic: "check", tone: "call", text: "To decide in Content" }] });
+  for (const x of (d.drafts || []).filter((x) => x.app !== "content"))
     rows.push({ href: link("routines") ? link("routines") + "#to-review" : null, p: "harness", what: `${plural(x.count, "draft")} to approve`,
       why: [{ ic: "check", tone: "call", text: x.name }] });
   for (const e of (d.agenda || []).filter((e) => e.due))
