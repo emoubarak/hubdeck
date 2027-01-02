@@ -5,12 +5,14 @@ so it uses the standard library only and prints JSON when run as a script. Linux
 Options: {"roots": [transcript folders], "repos_dir": name of the folder under $HOME that holds <owner>/<repo>}.
 
 When Claude Code keeps its registry of open terminals (~/.claude/sessions), only open terminals are listed, each with the
-state it reports itself (busy, waiting, idle). Without it (older versions), the state is guessed from the transcript. A session is:
+state it reports itself (busy, waiting, idle). A session that is not busy is idle when the reason of its wait is a usage
+limit, or when its transcript ends on one, whatever status the registry gives. Without the registry (older versions, and
+agy), the state is guessed from the transcript. A session is:
 - « asks » when its last step is a question to you (AskUserQuestion or ExitPlanMode left without an answer);
 - « blocked » when a tool call has had no result for more than 10 min (a permission prompt, most likely: a foreground
   command cannot run longer than that);
 - « working » when it wrote less than 30 min ago and is not done;
-- « idle » when its last answer ended its turn, or you stopped it with Esc: nothing waits for you.
+- « idle » when its last answer ended its turn, you stopped it with Esc, or it stopped on a usage limit: nothing waits for you.
 """
 import json
 import os
@@ -29,6 +31,41 @@ def paths_pattern(repos_dir="repos"):
 
 CHEMIN = paths_pattern()
 QUESTIONS = {"AskUserQuestion", "ExitPlanMode"}
+# a usage limit, as the registry's waitingFor or as the text of the entry that stops a session. These formats are
+# not checked against a real sample from a session that hit its limit.
+_USAGE_REASON = re.compile(r"^(?:usage|rate)[_ ]limit\b", re.I)
+_USAGE_BANNER = re.compile(
+    r"^(?:(?:api )?error:\s*)?"
+    r"(?:you(?:'| ha)ve hit your (?:session |weekly |api )?limit"
+    r"|you(?:'| ha)ve reached (?:the |your )?(?:api )?usage limits?"
+    r"|you(?: are|'re) out of extra usage"
+    r"|usage limits? (?:reached|exceeded)"
+    r"|rate limit (?:reached|exceeded))\b",
+    re.I,
+)
+_LIMIT_IN_ERROR = re.compile(
+    r"rate_limit_error|usage_limit|resource_exhausted|rate limit|usage limit|hit your limit|out of extra usage", re.I)
+
+
+def _usage_reason(why):
+    """Registry waitingFor: the session stopped on a usage limit."""
+    return bool(_USAGE_BANNER.match(why) or _USAGE_REASON.match(why))
+
+
+def _usage_stop(d, claude=True):
+    """Is this last entry of a transcript a stop on a usage limit? Never a user entry: a prompt may quote an error.
+    Claude Code flags its own error entries (isApiErrorMessage); for agy, an assistant entry. Neither calls a tool."""
+    if d.get("type") != "assistant" or (claude and not d.get("isApiErrorMessage")):
+        return False
+    blocks = [c for c in (d.get("message") or {}).get("content") or [] if isinstance(c, dict)]
+    if any(c.get("type") == "tool_use" for c in blocks):
+        return False
+    for c in blocks:
+        t = str(c.get("text") or "").strip()
+        # the banner, or an API error line: not a sentence that happens to mention a limit
+        if _USAGE_BANNER.match(t) or ((claude or re.match(r"(?:api )?error\b", t, re.I)) and _LIMIT_IN_ERROR.search(t)):
+            return True
+    return False
 
 
 def live_agy():
@@ -107,15 +144,21 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
         if not last or not cwd:
             continue
         m = last.get("message") or {}
-        if alive is not None:   # the terminal says what it is doing: no guessing from the transcript
+        limited = _usage_stop(last)
+        if alive is not None:   # the terminal says what it is doing; a usage limit is idle, not a permission
             st = alive[f.stem].get("status")
             why = str(alive[f.stem].get("waitingFor") or "")
-            states = ("blocked" if "permission" in why.lower() else "asks") if st == "waiting" else "working" if st == "busy" else "idle"
+            if st != "busy" and (_usage_reason(why) or limited):
+                states = "idle"
+            else:
+                states = ("blocked" if "permission" in why.lower() else "asks") if st == "waiting" else "working" if st == "busy" else "idle"
             out.append({"id": f.stem[:8], "title": title or pathlib.Path(cwd).name, "cwd": cwd.replace(str(pathlib.Path.home()), "~"),
                         "lieu": where, "state": states, "idle_s": int(age)})
             continue
         tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-        if last["type"] == "assistant" and QUESTIONS & set(tools):
+        if limited:
+            states = "idle"   # stopped on a usage limit: nothing is waiting for a permission
+        elif last["type"] == "assistant" and QUESTIONS & set(tools):
             states = "asks"
         elif last["type"] == "assistant" and tools and age > 600:
             states = "blocked"
@@ -166,7 +209,9 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
                 continue
             m = last.get("message") or {}
             tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-            if last["type"] == "assistant" and QUESTIONS & set(tools):
+            if _usage_stop(last, claude=False):
+                states = "idle"   # stopped on a usage limit: nothing is waiting for a permission
+            elif last["type"] == "assistant" and QUESTIONS & set(tools):
                 states = "asks"
             elif last["type"] == "assistant" and tools and age > 600:
                 states = "blocked"
