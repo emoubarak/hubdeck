@@ -11,6 +11,8 @@ state it reports itself (busy, waiting, idle). Without it (older versions), the 
   command cannot run longer than that);
 - « working » when it wrote less than 30 min ago and is not done;
 - « idle » when its last answer ended its turn, or you stopped it with Esc: nothing waits for you.
+A session stopped on a usage limit is « idle » too, even with a tool call left without a result or a registry that says
+waiting: its transcript holds the limit notice and nothing happened since.
 """
 import json
 import os
@@ -29,6 +31,13 @@ def paths_pattern(repos_dir="repos"):
 
 CHEMIN = paths_pattern()
 QUESTIONS = {"AskUserQuestion", "ExitPlanMode"}
+# the banner of a used-up plan (not of a passing API error)
+LIMIT = re.compile(r"hit your (?:[\w-]+ )?limit|(?:usage|session|weekly|5-hour) limit reached", re.I)
+
+
+def limit_notice(d):
+    """the entry a harness writes itself when out of usage: an API error, so the same words from you or the model do not count"""
+    return bool(d.get("isApiErrorMessage") and LIMIT.search(json.dumps((d.get("message") or {}).get("content"))))
 
 
 def live_agy():
@@ -86,14 +95,19 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
         except OSError:
             continue
         cwd = title = last = None
+        limited = False   # out of usage, and nothing happened since
         lieux = []
         for l in lines:
-            if '"aiTitle"' in l or '"customTitle"' in l or '"cwd"' in l or '"type":"assistant"' in l or '"type":"user"' in l or '"type": "assistant"' in l or '"type": "user"' in l:
+            if '"aiTitle"' in l or '"customTitle"' in l or '"cwd"' in l or '"type":"assistant"' in l or '"type":"user"' in l or '"type": "assistant"' in l or '"type": "user"' in l or '"isApiErrorMessage"' in l:
                 try:
                     d = json.loads(l)
                 except ValueError:
                     continue
-                title = d.get("customTitle") or d.get("aiTitle") or title
+                if limit_notice(d):
+                    limited = limited or not d.get("isSidechain")   # a subagent's notice alone does not stop the session
+                elif d.get("type") in ("assistant", "user") and not d.get("isMeta"):
+                    limited = False
+                title =d.get("customTitle") or d.get("aiTitle") or title
                 cwd = d.get("cwd") or cwd
                 if d.get("type") in ("assistant", "user") and not d.get("isSidechain"):
                     last = d
@@ -110,12 +124,14 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
         if alive is not None:   # the terminal says what it is doing: no guessing from the transcript
             st = alive[f.stem].get("status")
             why = str(alive[f.stem].get("waitingFor") or "")
-            states = ("blocked" if "permission" in why.lower() else "asks") if st == "waiting" else "working" if st == "busy" else "idle"
+            states = ("blocked" if "permission" in why.lower() else "asks") if st == "waiting" and not limited else "working" if st == "busy" else "idle"
             out.append({"id": f.stem[:8], "title": title or pathlib.Path(cwd).name, "cwd": cwd.replace(str(pathlib.Path.home()), "~"),
                         "lieu": where, "state": states, "idle_s": int(age)})
             continue
         tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-        if last["type"] == "assistant" and QUESTIONS & set(tools):
+        if limited:
+            states = "idle"
+        elif last["type"] == "assistant" and QUESTIONS & set(tools):
             states = "asks"
         elif last["type"] == "assistant" and tools and age > 600:
             states = "blocked"
@@ -146,6 +162,7 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
             except OSError:
                 continue
             cwd = title = last = None
+            limited = False
             lieux = []
             for l in lines:
                 if '"cwd"' in l or '"type"' in l:
@@ -153,6 +170,10 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
                         d = json.loads(l)
                     except ValueError:
                         continue
+                    if limit_notice(d):
+                        limited = limited or not d.get("isSidechain")
+                    elif d.get("type") in ("assistant", "user") and not d.get("isMeta"):
+                        limited = False
                     cwd = d.get("cwd") or cwd
                     if d.get("type") in ("assistant", "user") and not d.get("isSidechain") and not d.get("isMeta"):
                         last = d
@@ -166,7 +187,9 @@ def scan(root=CLAUDE, max_age=7200, repos_dir="repos"):
                 continue
             m = last.get("message") or {}
             tools = [c.get("name") for c in m.get("content") or [] if isinstance(c, dict) and c.get("type") == "tool_use"]
-            if last["type"] == "assistant" and QUESTIONS & set(tools):
+            if limited:
+                states = "idle"
+            elif last["type"] == "assistant" and QUESTIONS & set(tools):
                 states = "asks"
             elif last["type"] == "assistant" and tools and age > 600:
                 states = "blocked"
